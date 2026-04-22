@@ -29,17 +29,25 @@ corp-web-v2 에서 MDX 기반으로 노출되는 문서형 컨텐츠의 테스�
 
 ### Blog
 
-| ID | Title | Production URL | Stage URL |
-| --- | --- | --- | --- |
-| 1 | Why QueryPie Stands Firm on Its Agentless Philosophy | https://www.querypie.com/features/documentation/blog/1/agentless-philosophy | https://stage-v2.querypie.com/blog/1/agentless-philosophy |
-| 20 | Next.js Server Action and Frontend Security | https://www.querypie.com/features/documentation/blog/20/nextjs-server-action-security | https://stage-v2.querypie.com/blog/20/nextjs-server-action-security |
+- ID 1
+  - Title: Why QueryPie Stands Firm on Its Agentless Philosophy
+  - Production URL: https://www.querypie.com/features/documentation/blog/1/agentless-philosophy
+  - Stage URL: https://stage-v2.querypie.com/blog/1/agentless-philosophy
+- ID 20
+  - Title: Next.js Server Action and Frontend Security
+  - Production URL: https://www.querypie.com/features/documentation/blog/20/nextjs-server-action-security
+  - Stage URL: https://stage-v2.querypie.com/blog/20/nextjs-server-action-security
 
 ### White Paper
 
-| ID | Title | Production URL | Stage URL |
-| --- | --- | --- | --- |
-| 1 | Improving Personal Data Identification and Analysis with AI | https://www.querypie.com/features/documentation/white-paper/1/personal-data-identification-analysis-ai | https://stage-v2.querypie.com/white-paper/1/personal-data-identification-analysis-ai |
-| 2 | Shell Native Command Control through SSH Proxy Architecture | https://www.querypie.com/features/documentation/white-paper/2/shell-native-command-control-ssh-proxy-architecture | https://stage-v2.querypie.com/white-paper/2/shell-native-command-control-ssh-proxy-architecture |
+- ID 1
+  - Title: Improving Personal Data Identification and Analysis with AI
+  - Production URL: https://www.querypie.com/features/documentation/white-paper/1/personal-data-identification-analysis-ai
+  - Stage URL: https://stage-v2.querypie.com/white-paper/1/personal-data-identification-analysis-ai
+- ID 2
+  - Title: Shell Native Command Control through SSH Proxy Architecture
+  - Production URL: https://www.querypie.com/features/documentation/white-paper/2/shell-native-command-control-ssh-proxy-architecture
+  - Stage URL: https://stage-v2.querypie.com/white-paper/2/shell-native-command-control-ssh-proxy-architecture
 
 ## 다국어 테스트용 URL
 
