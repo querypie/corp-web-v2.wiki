@@ -1,200 +1,89 @@
-# 404 Prevention Redirect Rules for corp-web-v2 Cutover
+# 404 방지를 위한 redirect 규칙
 
-Last updated: 2026-04-25
+최종 업데이트: 2026-04-25
 
-Source-of-truth product snapshots used for this audit:
+기준으로 사용한 커밋:
 - `querypie/corp-web-v2` `origin/main`: `ce3007a72dab1e259cd8d6d62f1a7178506aac29`
 - `querypie/corp-web-app` `main`: `c1355a5df5c4c68431a1d5a7507382f33fa6ba08`
 - `querypie/corp-web-contents` `main`: `0ecd28031bd13c0ad5f334ad512a51b758e4808b`
 
-Operational evidence used:
-- Vercel Runtime Logs for legacy production `www.querypie.com` over a recent 24h window
-- Route and content structure from legacy `corp-web-app` + `corp-web-contents`
-- Current public route surface of `corp-web-v2`
+운영 근거:
+- legacy production `www.querypie.com`의 최근 24시간 Vercel 404 샘플
+- legacy route family 구조
+- current `corp-web-v2` public route surface
 
-## Purpose
+## 목적
 
-This page defines the redirect rules that should be in place before `corp-web-v2` replaces the legacy public site, specifically to reduce avoidable 404s on high-probability legacy paths.
+이 문서는 `corp-web-v2` cutover 전후에 예측 가능한 404를 줄이기 위해 필요한 redirect 규칙을 정리합니다.
 
-This is not a full migration inventory.
-This is a 404-prevention ruleset derived from:
-- real 404 samples seen on the current production site
-- legacy route families that still exist in code/content
-- current route gaps in `corp-web-v2`
+이 문서는 다음 두 가지를 목표로 합니다.
+- 실제 사용자가 접근하는 legacy URL을 가능한 한 새 사이트 또는 적절한 대체 경로로 연결
+- scanner/probe 같은 garbage path는 redirect하지 않고 그대로 404/410으로 남김
 
-## Executive summary
+## 핵심 원칙
 
-The most important redirect families are:
+1. exact article redirect가 가장 우선
+2. exact mapping이 없으면 family-level canonical redirect 적용
+3. locale 정보는 가능하면 보존
+4. category/list fallback을 제공하여 불필요한 404를 줄임
+5. probe/scanner path는 homepage나 product page로 redirect하지 않음
 
-1. Legacy whitepaper paths
-2. Legacy resources/learn paths
-3. Legacy blog paths
-4. Legacy chat publication paths
-5. Legacy news/company aliases
-6. Legacy product/platform/security aliases
+## 권장 status code
 
-The most important non-redirect rule is also explicit:
-- scanner/probe garbage paths should not be redirected to the homepage or product pages; they should remain `404` or `410`
+- `308`: canonical migration이 확정된 permanent redirect
+- `307`: 임시 우회가 필요한 temporary redirect
+- `410`: 자산/기능이 명확히 사라졌고 대체 가치가 없을 때
+- `404`: scanner/probe/garbage path 유지
 
-## Why this is needed
-
-Recent legacy production logs show recurring 404s on patterns such as:
-- `/features/documentation/white-paper`
-- `/features/documentation/white-paper/form-7`
-- `/features/documentation/white-paper/10-qp-devsecops-pipeline`
-- `/resources/learn/tutorials`
-- `/resources/learn/documentation/ai-hub-introduction-download`
-- `/blog/querypie-the-data-governance-platform-becomes-okta-integration-network-partner-in-korea`
-- `/ko/chat/publication/...`
-- `/en/company/bounty-program`
-- `/en/news/okta`
-- `/en/product/access-control`
-
-At the same time, current `corp-web-v2` latest main does not yet expose all legacy route families.
-Most notably:
-- no public `solutions/*` routes
-- no public `search` route
-- Solutions navigation still points to placeholder `*-not-found` pages
-
-## Rule precedence
-
-Apply redirect logic in this order.
-
-1. Exact known-article redirect map
-2. Family-level canonical redirect
-3. Locale-preserving alias redirect
-4. Category/list fallback redirect
-5. Explicit deny/no-redirect rules for probes and attack traffic
-
-Why this order matters:
-- article-level exact matches preserve SEO value best
-- family-level rules prevent broad 404s when exact mapping is not yet complete
-- bad/bot traffic should not be redirected into real marketing pages
-
-## Recommended status codes
-
-- `308` permanent redirect for canonical page migrations where the destination is stable
-- `307` temporary redirect only where the destination is intentionally interim
-- `410` gone for obsolete machine-generated asset variants or clearly retired legacy endpoints when no user value remains
-- keep `404` for scanners/probes instead of redirecting them
-
-## Rule set
+## 우선 적용해야 할 redirect family
 
 ## 1. Whitepaper family
 
-### Why
-
-Legacy logs repeatedly show misses on:
+관찰된 legacy 404 예시:
 - `/features/documentation/white-paper`
 - `/features/documentation/white-paper/form-3`
 - `/features/documentation/white-paper/form-7`
 - `/features/documentation/white-paper/10-qp-devsecops-pipeline`
 
-Legacy code also contains article-path canonicalization logic proving that old whitepaper IDs were expected to redirect to slugged article URLs.
-
-### Rules
-
-#### 1-A. Whitepaper list root
-
-Rule:
+규칙:
 - `/:locale?/features/documentation/white-paper`
   -> `/:locale?/features/documentation?category=white-papers`
-
-Use when:
-- the request is for the category landing page without a specific article
-
-#### 1-B. Whitepaper detail by numeric id or id+slug
-
-Rule:
 - `/:locale?/features/documentation/white-paper/:id/:slug?`
   -> `/:locale?/white-paper/:id/:slug?`
-
-Use when:
-- the requested whitepaper ID exists in migrated MDX content in `corp-web-v2`
-
-Notes:
-- latest `corp-web-v2` has dedicated `white-paper/[id]/[[...rest]]` routes
-- exact old slug can be preserved in the tail for cleaner SEO continuity
-- if the ID is missing in `corp-web-v2`, fall back to rule 1-C
-
-#### 1-C. Whitepaper form/download pseudo-pages
-
-Rule:
 - `/:locale?/features/documentation/white-paper/form-:n`
   -> `/:locale?/features/documentation?category=white-papers`
 
-Use when:
-- legacy form-only subpaths no longer exist as first-class pages
+비고:
+- exact old slug를 tail로 유지할 수 있으면 유지
+- ID가 `corp-web-v2`에 없으면 category fallback으로 보냄
 
-Reason:
-- category fallback is better than a hard 404 until exact per-form mapping is available
+## 2. resources/learn family
 
-## 2. Resources / learn family
-
-### Why
-
-Legacy code uses these legacy content bases:
-- `pages/resources/learn/documentation`
-- `pages/resources/learn/demo`
-- `pages/resources/learn/tutorials/*`
-
-Recent logs also show misses on:
+관찰된 legacy 404 예시:
 - `/resources/learn/tutorials`
 - `/resources/learn/documentation/ai-hub-introduction-download`
 - `/en/resources/learn/tutorials/kac-form-2`
 
-### Rules
+legacy 구조 힌트:
+- `resources/learn/documentation`
+- `resources/learn/demo`
+- `resources/learn/tutorials/*`
 
-#### 2-A. Documentation list alias
-
-Rule:
+규칙:
 - `/:locale?/resources/learn/documentation`
   -> `/:locale?/features/documentation`
-
-#### 2-B. Documentation article alias
-
-Rule:
 - `/:locale?/resources/learn/documentation/:slug`
-  -> exact migrated destination if mapping exists
-  -> otherwise `/:locale?/features/documentation`
-
-Implementation note:
-- this should use an explicit slug map generated from legacy content metadata, not guesswork
-
-#### 2-C. Demo list alias
-
-Rule:
+  -> exact migrated destination 또는 `/:locale?/features/documentation`
 - `/:locale?/resources/learn/demo`
   -> `/:locale?/features/demo`
-
-#### 2-D. Tutorials list alias
-
-Rule:
 - `/:locale?/resources/learn/tutorials`
   -> `/:locale?/features/documentation?category=manuals`
-
-Reason:
-- `corp-web-v2` has no tutorials family
-- `manuals` is the closest existing informational destination in the new IA
-
-#### 2-E. Tutorials detail alias
-
-Rule:
 - `/:locale?/resources/learn/tutorials/:category/:slug`
-  -> exact migrated article if a mapping exists
-  -> otherwise `/:locale?/features/documentation?category=manuals`
-
-Examples:
-- `/en/resources/learn/tutorials/kac/kac-form-2`
-- `/en/resources/learn/tutorials/kac-form-2`
-
-If exact lookup is unavailable at launch, do not leave these as 404; route them to manuals/category fallback.
+  -> exact migrated destination 또는 `/:locale?/features/documentation?category=manuals`
 
 ## 3. Blog family
 
-### Why
-
-Legacy logs show misses on:
+관찰된 legacy 404 예시:
 - `/blog/querypie-the-data-governance-platform-becomes-okta-integration-network-partner-in-korea`
 - `/blog/the-zero-trust-cybersecurity-model-explained`
 - `/blog/drag-drop-resize-in-react-app/amp`
@@ -202,200 +91,102 @@ Legacy logs show misses on:
 - `/archives/tag/electron`
 - `/archives/tag/spring-validation`
 
-Latest `corp-web-v2` has blog article routes at:
-- `/:locale?/blog/:id/:slug?`
-
-### Rules
-
-#### 3-A. Legacy article slug -> new ID route
-
-Rule:
+규칙:
 - `/:locale?/blog/:slug`
-  -> exact migrated destination `/:locale?/blog/:id/:slug`
-
-Requirement:
-- generate a legacy-blog-slug -> v2-blog-id map before cutover
-
-This is the highest-value blog redirect because it preserves old indexed article URLs.
-
-#### 3-B. AMP suffix normalization
-
-Rule:
+  -> exact migrated `/:locale?/blog/:id/:slug`
 - `/:locale?/blog/:slug/amp`
-  -> canonical article redirect from rule 3-A
-  -> otherwise `/:locale?/features/documentation?category=blogs`
-
-#### 3-C. Author and tag archive fallbacks
-
-Rule:
+  -> canonical article redirect 또는 `/:locale?/features/documentation?category=blogs`
 - `/:locale?/blog/author/:author`
   -> `/:locale?/features/documentation?category=blogs`
 - `/:locale?/archives/tag/:tag`
   -> `/:locale?/features/documentation?category=blogs`
 
-Reason:
-- these archive views do not exist in `corp-web-v2`
-- category fallback is better than a dead end
-
-#### 3-D. Legacy blog asset resize paths
-
-Rule:
+추가 자산 규칙:
 - `/blog/content/images/size/:variant/:year/:month/:rest*`
-  -> if original asset exists, redirect to the original asset path
-  -> otherwise return `410`
-
-Rule:
+  -> 원본 자산이 있으면 원본으로 redirect, 없으면 `410`
 - `/blog/content/images/:year/:month/:rest*`
-  -> if migrated asset exists, redirect to migrated asset path
-  -> otherwise return `410`
+  -> migrated asset이 있으면 redirect, 없으면 `410`
 
-Important:
-- do not redirect missing old image-resize endpoints to the homepage
-- if no asset can be served, `410` is better than a misleading page redirect
+## 4. chat/publication family
 
-## 4. Chat publication family
-
-### Why
-
-Legacy code contains a dedicated redirect route for:
-- `/chat/publication/...` -> `https://app.querypie.com/chat/publication/...`
-
-But recent logs still show 404s on locale-prefixed publication paths such as:
+관찰된 legacy 404 예시:
 - `/ko/chat/publication/...`
 
-This strongly suggests the redirect coverage is incomplete.
+legacy code 힌트:
+- `/chat/publication/...`는 `app.querypie.com` 쪽으로 redirect 의도가 있었음
 
-### Rules
-
-#### 4-A. Base publication redirect
-
-Rule:
+규칙:
 - `/chat/publication/:path*`
   -> `https://app.querypie.com/chat/publication/:path*`
-
-#### 4-B. Locale-prefixed publication redirect
-
-Rule:
 - `/:locale/chat/publication/:path*`
   -> `https://app.querypie.com/:locale/chat/publication/:path*`
 
-Why this rule is mandatory:
-- live 404 samples show locale-prefixed publication paths are being requested
-- the non-locale redirect alone is not enough
+비고:
+- locale-prefixed variant까지 함께 처리해야 함
+- 이 계열은 Search Console top page에도 나타나므로 우선순위가 높음
 
-## 5. News / company aliases
+## 5. News / Company alias
 
-### Why
-
-Recent logs include:
+관찰된 legacy 404 예시:
 - `/en/news/okta`
 - `/en/company/bounty-program`
 
-Latest `corp-web-v2` public company/news routes are under:
-- `/:locale/company/news`
-- `/:locale/company/news/:slug`
-
-### Rules
-
-#### 5-A. Old news path family
-
-Rule:
+규칙:
 - `/:locale?/news/:slug`
-  -> `/:locale?/company/news/:slug` if the slug exists
-  -> otherwise `/:locale?/company/news`
-
-#### 5-B. Missing company singleton pages
-
-Rule:
+  -> `/:locale?/company/news/:slug` 또는 `/:locale?/company/news`
 - `/:locale?/company/bounty-program`
   -> `/:locale?/company/contact-us`
 
-Reason:
-- no direct parity page exists in `corp-web-v2`
-- contact page is the least-bad live destination for an organizational inquiry page
+## 6. Product / Platform / Security alias
 
-## 6. Product / platform / security aliases
-
-### Why
-
-Logs and legacy fixtures show public references such as:
+legacy public alias 예시:
 - `/en/product/access-control`
 - `/platform/security/database-access-controller`
 - `/platform/security/system-access-controller`
 - `/platform/security/kubernetes-access-controller`
 - `/platform/security/web-access-controller`
 
-But latest `corp-web-v2` does not yet have real solutions pages; the navigation still points to placeholders.
+현재 `corp-web-v2`는 real `solutions/*` page가 아직 부족하므로 임시 규칙이 필요합니다.
 
-### Rules
-
-#### 6-A. ACP umbrella product alias
-
-Rule:
+임시 규칙:
 - `/:locale?/product/access-control`
   -> `/:locale?/plans?acp`
-
-#### 6-B. ACP platform/security detailed aliases
-
-Rule:
 - `/:locale?/platform/security/database-access-controller`
-  -> temporary `/:locale?/plans?acp`
+  -> `/:locale?/plans?acp`
 - `/:locale?/platform/security/system-access-controller`
-  -> temporary `/:locale?/plans?acp`
+  -> `/:locale?/plans?acp`
 - `/:locale?/platform/security/kubernetes-access-controller`
-  -> temporary `/:locale?/plans?acp`
+  -> `/:locale?/plans?acp`
 - `/:locale?/platform/security/web-access-controller`
-  -> temporary `/:locale?/plans?acp`
+  -> `/:locale?/plans?acp`
 
-Important:
-- these should be temporary only
-- once real `solutions/acp/*` routes ship in `corp-web-v2`, replace the temporary `plans?acp` fallback with direct solution-page redirects
+중요:
+- 이는 temporary fallback이다.
+- real `solutions/acp/*` route가 생기면 직접 solution page로 바꿔야 한다.
 
-## 7. Webinar form pseudo-pages
+## 7. Webinar form pseudo-page
 
-### Why
-
-Logs show:
+관찰된 404 예시:
 - `/features/demo/webinars/form-1`
 
-### Rule
-
+규칙:
 - `/:locale?/features/demo/webinars/form-:n`
   -> `/:locale?/features/demo?category=webinars`
 
-Reason:
-- preserves user arrival in the closest still-supported section
+## 8. Locale / malformed-path cleanup
 
-## 8. Locale and malformed-path cleanup
+규칙:
+- locale가 없는 old alias는 새 canonical locale behavior에 맞춰 정규화
+- 잘못 encode된 leading quote 같은 경로는 sanitize 후 matcher 재시도
+- 예: `/%E2%80%9C/features/demo/use-cases/24`
+  -> sanitize 후 가능한 canonical route로 redirect
+- `/javascript:...` 같은 pseudo path는 redirect하지 않고 `404`
 
-### Rules
+## redirect하지 말아야 하는 경로
 
-#### 8-A. Missing locale normalization
+다음 family는 homepage나 product page로 redirect하지 않습니다.
 
-If a legacy route exists in both locale and non-locale forms, normalize to the new canonical locale behavior used by `corp-web-v2`.
-
-Examples:
-- `/news/:slug` -> `/company/news/:slug`
-- `/blog/:slug` -> `/blog/:id/:slug` preserving locale if present
-
-#### 8-B. Quote/encoding cleanup
-
-Rule:
-- malformed encoded leading quote patterns such as `/%E2%80%9C/features/demo/use-cases/24`
-  -> sanitize leading punctuation and retry the redirect matcher
-  -> if matched, redirect to canonical destination
-  -> otherwise fall back to `/:locale?/features/demo`
-
-#### 8-C. JavaScript pseudo-URLs
-
-Rule:
-- paths like `/javascript:throw new Error(...)`
-  -> do not redirect
-  -> return `404`
-
-## 9. Explicit no-redirect rules
-
-Do not redirect the following families to the homepage or product pages:
+예시:
 - `/*.php`
 - `/xmlrpc.php`
 - `/.aws/*`
@@ -403,87 +194,80 @@ Do not redirect the following families to the homepage or product pages:
 - `/admin/phpinfo.php`
 - `/phpinfo*`
 - `/test.php`
-- scanner-like dotfiles or probe URLs
+- 기타 scanner/probe path
 
-Recommended behavior:
-- keep `404`
-- optionally use `410` for retired deterministic machine endpoints
+권장 처리:
+- `404` 또는 `410`
 
-Reason:
-- redirecting attack/probe traffic pollutes analytics
-- it can create soft-404 SEO problems
-- it can increase operational noise on real pages
+이유:
+- analytics 오염 방지
+- soft-404 SEO 문제 방지
+- real page에 불필요한 noise 유입 방지
 
-## Implementation model
+## 구현 방식 권장
 
-Use three layers.
+3계층으로 구현하는 것이 좋습니다.
 
 ### Layer 1. Exact mapping table
 
-Use a data file for high-value exact redirects:
-- blog slug -> new blog ID route
-- whitepaper ID/slug -> new whitepaper route
-- resources article slug -> migrated destination
-- top GSC landing pages with changed structure
+용도:
+- high-value article permalink 보존
+- old slug -> new route 직접 연결
 
-Suggested file shape:
+예시 대상:
+- blog
+- whitepaper
+- resources/learn article
+- top GSC landing page 중 구조가 바뀐 경로
 
-```ts
-export const exactRedirects = {
-  "/blog/querypie-the-data-governance-platform-becomes-okta-integration-network-partner-in-korea": "/blog/25/querypie-ai-terrasky-mitoco-buddy-announcement",
-  "/features/documentation/white-paper/10-qp-devsecops-pipeline": "/white-paper/10/qp-devsecops-pipeline",
-};
-```
+### Layer 2. Family pattern rule
 
-### Layer 2. Family pattern rules
-
-Use route handlers or middleware for stable family rules:
+용도:
 - whitepaper root
-- resources/learn aliases
+- resources/learn alias
 - chat/publication
-- news/company aliases
-- product/platform/security aliases
+- news/company alias
+- product/platform/security alias
 
 ### Layer 3. Catch-all runtime 404 observability
 
-For everything still unmatched, force runtime-visible 404 logging in `corp-web-v2` so the remaining misses can be measured and triaged after launch.
+용도:
+- 남은 unmatched path를 runtime-visible 404로 남겨 cutover 이후 triage 가능하게 함
 
-## Pre-cutover checklist
+## cutover 전 체크리스트
 
-Before enabling the new site on the main production domain:
+- blog exact redirect map 생성
+- whitepaper exact redirect map 생성
+- resources/learn mapping 또는 fallback 확정
+- locale-prefixed chat/publication redirect 구현
+- product/platform/security temporary redirect 구현
+- news alias redirect 구현
+- scanner/probe no-redirect rule 구현
+- top 404 family 수동 검증
+- preview 환경에서 status code / destination 확인
+- catch-all runtime 404 logging 준비
 
-- exact blog redirect map generated
-- exact whitepaper redirect map generated
-- resources/learn mapping generated or category fallback approved
-- locale-prefixed chat publication redirect implemented
-- product/platform/security temporary redirects implemented
-- news alias redirects implemented
-- scanner/probe no-redirect rules implemented
-- top current 404 families tested manually
-- Vercel preview verified for redirect response codes and destinations
-- runtime-visible catch-all 404 logging enabled for post-launch triage
+## 가장 먼저 구현할 redirect batch
 
-## Recommended first implementation batch
-
-If only a narrow first batch can be shipped, do these first:
-
-1. `/chat/publication/:path*` and `/:locale/chat/publication/:path*`
-2. `/features/documentation/white-paper` -> category page
+우선순위 batch 1:
+1. `/chat/publication/:path*` + `/:locale/chat/publication/:path*`
+2. `/features/documentation/white-paper` -> white-papers category
 3. `/features/documentation/white-paper/:id/:slug?` -> `/white-paper/:id/:slug?`
 4. `/resources/learn/documentation*` -> `/features/documentation*`
 5. `/resources/learn/tutorials*` -> manuals fallback
 6. `/news/:slug` -> `/company/news/:slug`
-7. no-redirect scanner/probe exclusions
+7. scanner/probe no-redirect exclusion
 
-That batch alone should remove a large portion of the currently observed avoidable 404s.
+이 batch만 적용해도 현재 관찰되는 avoidable 404의 상당 부분을 줄일 수 있습니다.
 
-## Bottom line
+## 결론
 
-The redirect system for `corp-web-v2` should not be a single blunt homepage redirect.
-It needs:
-- exact content-preserving redirects for migrated content
-- family-level fallbacks for unmigrated legacy sections
-- explicit exclusions for probe traffic
-- runtime observability for what remains
+`corp-web-v2`의 redirect 체계는 단순 homepage redirect가 되면 안 됩니다.
 
-That is the minimum viable redirect policy for preventing predictable 404 regressions during cutover.
+필요한 것은 다음입니다.
+- migrated content에 대한 exact redirect
+- 아직 직접 이관되지 않은 family에 대한 fallback redirect
+- probe/scanner path에 대한 명시적 제외
+- 남은 404를 추적할 수 있는 runtime observability
+
+이것이 cutover 시점의 최소 viable redirect 정책입니다.

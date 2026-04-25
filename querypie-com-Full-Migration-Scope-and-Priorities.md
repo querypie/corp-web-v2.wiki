@@ -1,143 +1,135 @@
-# querypie.com Full Migration Scope and Priorities
+# querypie.com 전체 이관 범위와 우선순위
 
-Last updated: 2026-04-25
+최종 업데이트: 2026-04-25
 
-Source-of-truth product snapshots used for this page:
+기준으로 사용한 커밋:
 - `querypie/corp-web-v2` `origin/main`: `ce3007a72dab1e259cd8d6d62f1a7178506aac29`
 - `querypie/corp-web-app` `main`: `c1355a5df5c4c68431a1d5a7507382f33fa6ba08`
 - `querypie/corp-web-contents` `main`: `0ecd28031bd13c0ad5f334ad512a51b758e4808b`
 
-## Goal definition
+## 목표 정의
 
-This page redefines the migration goal with the following priority order.
+이 문서는 `corp-web-v2` 이관 작업의 기본 목표를 다시 정의합니다.
 
-### Primary goal
+### 최우선 목표
 
-Move all current `querypie.com` pages, content, and user-facing functionality into `corp-web-v2`.
+현재 `querypie.com`에서 제공 중인 모든 페이지, 콘텐츠, 사용자 기능을 기본적으로 `corp-web-v2`로 옮깁니다.
 
-This means the default assumption is:
-- migrate everything first
-- do not proactively drop pages or functions
-- any exclusion or retirement should be explicitly reviewed by the user afterward
+즉, 기본 원칙은 다음과 같습니다.
+- 일단 모두 이관 대상으로 본다.
+- 선제적으로 기능을 빼거나 페이지를 없애지 않는다.
+- 제외/폐기는 inventory를 만든 뒤 사용자 리뷰를 통해 판단한다.
 
-### Two core improvement axes of `corp-web-v2`
+## corp-web-v2의 핵심 개선 축
 
-`corp-web-v2` is intended to improve the legacy website in two main ways:
+`corp-web-v2`는 기존 사이트를 두 가지 측면에서 개선하는 프로젝트입니다.
 
-1. Repository and operation improvement
-   - integrate the split legacy structure (`corp-web-app` + `corp-web-contents`) into one repository/application
-   - improve feature development speed
-   - improve operational efficiency and editorial management efficiency
+1. 레포지토리 통합 및 운영 효율 개선
+- `corp-web-app` + `corp-web-contents`로 분리된 구조를 하나의 애플리케이션/레포지토리로 통합
+- 기능 개발, 유지보수, 운영 효율 향상
+- 콘텐츠 관리와 배포 관리 단순화
 
-2. Design renewal
-   - apply the new design system / visual refresh
-   - modernize the information architecture and UI without losing current site coverage
+2. 디자인 개편 적용
+- 새로운 디자인 시스템과 시각 개편 반영
+- 정보구조와 UI를 개선하되, 기존 공개 범위를 잃지 않음
 
-### Important constraint
+중요한 점은, 이 두 가지를 제외한 나머지 영역에서는 “축소”가 아니라 “전체 이관”이 기본 방향이라는 점입니다.
 
-Outside those two improvement axes, the migration target should be treated as:
-- preserve existing public pages and user-facing functions by default
-- preserve legacy entry points through direct migration or redirects
-- only remove a feature after explicit review/approval
+## 이 문서의 핵심 판단
 
-## Strategic interpretation
+이관 작업은 “작은 새 마케팅 사이트를 만드는 일”이 아닙니다.
 
-The migration should not be framed as “build a smaller new marketing site.”
-It should be framed as:
-- rebuild the whole current `querypie.com` public surface inside `corp-web-v2`
-- then improve the operating model and design on top of that
+이관 작업은 다음으로 이해해야 합니다.
+- 현재 `querypie.com`의 전체 public surface를 `corp-web-v2` 안으로 재구축한다.
+- 그 위에 레포 통합 효과와 디자인 개편 효과를 얹는다.
 
-That changes the implementation priority substantially.
+이렇게 해석해야 현재 production 트래픽, 검색 유입, 오래된 permalink, conversion flow를 모두 책임질 수 있습니다.
 
-## Current legacy public surface to treat as in scope
+## 현재 이관 범위로 봐야 하는 public surface
 
-Based on legacy repository structure and current production behavior, the migration scope should include at least the following families.
+## A. 핵심 기업/마케팅 페이지
 
-### A. Core marketing and corporate pages
+- 홈
+- 요금제 / 가격
+- 회사 소개
+- 인증
+- 문의하기
+- 뉴스 목록 / 상세
+- 법무 페이지
+  - 개인정보처리방침
+  - 이용약관
+  - EULA
+  - 쿠키 설정
 
-- home
-- plans / pricing
-- company/about-us
-- company/certifications
-- company/contact-us
-- company/news and news detail pages
-- legal pages
-  - privacy policy
-  - terms of service / terms of use
-  - eula
-  - cookie preference
+## B. Demo / Documentation 계열
 
-### B. Demo and documentation families
+- `/features/demo` 목록/상세
+- `/features/documentation` 목록/상세
+- 다운로드 / gated lead form
+- white paper
+- blog
+- manuals / glossary / introduction 계열
+- webinar 계열
 
-- features/demo list and detail pages
-- features/documentation list and detail pages
-- download flows / gated content flows
-- white papers
-- blogs
-- manuals / glossary / introduction documents
-- webinars / webinar-related content
+## C. Solutions / 제품 설명 계열
 
-### C. Solution and product-information families
-
-These are currently very important because `corp-web-v2` latest main still does not have full parity here.
+현재 `corp-web-v2`에서 가장 큰 gap으로 보이는 영역입니다.
 
 - `/solutions/aip`
 - `/solutions/acp`
-- solution detail / child pages
-  - ACP access-controller pages
-  - AIP integration / MCP / usage-based pages
-  - FDE/FDES-related pages
-- legacy product / platform / security aliases that currently resolve into the old site
+- solution detail pages
+  - ACP access controller 계열
+  - AIP integration / MCP / usage-based 계열
+  - FDE / FDES 관련 public pages
+- legacy product / platform / security alias 경로들
 
-### D. Search and discoverability surfaces
+## D. Search / 발견성 관련 surface
 
 - `/search`
-- any public search/discover entry points that legacy users can still reach
-- legacy list/category landing pages that are effectively part of discovery UX
+- public search UX
+- legacy list/category landing pages 중 탐색 UX의 일부인 것들
 
-### E. Public article / historical-content entry points
+## E. 역사적 permalink / legacy article entry point
 
-These must be treated as real migration scope, not noise, because they still appear in logs and search visibility.
+이 영역은 단순 redirect 정리 정도가 아니라 실제 migration scope로 봐야 합니다.
 
-- legacy blog article URLs
-- legacy whitepaper URLs
-- legacy resources/learn URLs
-- legacy demo/documentation article URLs
-- historical aliases and slug patterns still used by external links or search indexes
+- legacy blog article URL
+- legacy whitepaper URL
+- legacy resources/learn URL
+- legacy demo/documentation article URL
+- 외부 링크, 검색 결과, 북마크에 남아 있는 historical alias
 
-### F. Public redirect surfaces already used in production
+## F. Production에서 이미 사용 중인 public redirect surface
 
-These are part of the user-visible system and need to be preserved or intentionally replaced.
+- `chat/publication` 계열
+- 예전 article permalink 패턴
+- locale prefix가 붙은 legacy route
+- category/list alias 경로
 
-- `chat/publication` family
-- old article permalink patterns
-- locale-prefixed legacy routes
-- legacy category and list endpoints
-
-### G. Conversion and lead-capture functions
+## G. Conversion / lead capture 기능
 
 - contact-us form
 - content lead/download form
-- demo request flows
+- demo request flow
 - community license apply flow
-- associated download and file delivery flows
+- 파일 다운로드 / gated delivery flow
 
-### H. Analytics / tracking / operational observability functions
+## H. Tracking / analytics / 운영 관측 기능
 
-These are not “pages,” but they are still part of the functional replacement scope.
+페이지는 아니지만 기능 대체 범주에 포함해야 합니다.
 
-- Google Analytics / gtag behavior
-- key CTA / conversion event tracking
-- any required marketing or funnel tracking
-- runtime observability for production issues
+- GA / gtag 동작
+- CTA / form / download event tracking
+- 필요한 마케팅/퍼널 추적
+- production 이슈 관측을 위한 운영 로그/관측 체계
 
-## What latest `corp-web-v2` already covers reasonably well
+## 현재 corp-web-v2가 상대적으로 잘 갖춘 영역
 
-The following are relatively strong or already present in `corp-web-v2` latest main:
+latest main 기준으로 이미 기반이 좋은 영역은 다음과 같습니다.
 
 - home
 - plans
-- company pages
+- company family
   - about us
   - certifications
   - contact us
@@ -147,235 +139,165 @@ The following are relatively strong or already present in `corp-web-v2` latest m
 - blog route family
 - white-paper route family
 - legal pages
-- community-license route and API
-- admin CMS for demo/documentation/news
-- authored file-based content model
-- consolidated repo/app architecture
+- community-license route / API
+- demo/documentation/news용 authored content + admin CMS
+- 통합된 단일 애플리케이션 구조
 
-These are the strongest foundation for the migration.
+즉, foundation은 상당히 잘 만들어져 있습니다.
 
-## What is still a major gap relative to the new goal
+## 현재 목표 기준에서 큰 gap
 
-### 1. Solutions and product-information parity
+## 1. Solutions parity 부족
 
-Latest `corp-web-v2` navigation still points Solutions items to placeholder pages:
+현재 `corp-web-v2` 네비게이션은 Solutions를 실제 페이지 대신 placeholder로 연결합니다.
 - `/aip-not-found`
 - `/acp-not-found`
 - `/fdes-not-found`
 
-Under the new migration goal, this is not a “nice-to-have later” area.
-This becomes a top-tier migration blocker.
+새 목표 기준에서는 이 영역은 “나중에 해도 되는 기능”이 아니라 top-tier blocker입니다.
 
-### 2. Search parity
+## 2. Search parity 부족
 
-Legacy public search exists.
-Current `corp-web-v2` does not yet present a real public `search` route.
+legacy에는 public search가 존재합니다.
+현재 `corp-web-v2`에는 real public `/search` route가 없습니다.
 
-### 3. Historical URL/permalink preservation
+## 3. Historical permalink continuity 부족
 
-Legacy production logs show real 404 demand on:
-- whitepaper URLs
-- blog URLs
-- resources/learn URLs
-- chat publication URLs
-- old company/news/product aliases
+production 404 샘플과 검색 유입을 보면, 예전 blog/whitepaper/resources/learn/chat-publication URL이 아직 의미 있는 surface입니다.
 
-Under the new goal, these should be treated as migration workload, not just redirect cleanup.
+즉, “새 디자인 페이지 몇 개 구현”만으로는 replacement가 되지 않습니다.
 
-### 4. Tracking and analytics parity
+## 4. Tracking / analytics parity 부족
 
-Legacy `corp-web-app` contains GA/gtag, Hotjar, search integration, and reporting-related logic.
-Current `corp-web-v2` latest main does not yet show full parity.
+legacy `corp-web-app`에는 GA/gtag, Hotjar, search integration, reporting 관련 구조가 존재합니다.
+현재 `corp-web-v2`는 여기가 충분히 복원되지 않았습니다.
 
-### 5. Content-type and release-workflow completeness
+## 5. 전체 콘텐츠 타입 / 운영 workflow 완결성 부족
 
-If `corp-web-v2` is replacing the whole site, it must eventually own:
-- all still-relevant content families
-- the editorial workflow to manage them safely
+full replacement라면 결국 `corp-web-v2`는 현재 public surface를 운영 가능한 상태까지 가져가야 합니다.
+즉,
+- 모든 still-relevant content family
+- 그 콘텐츠를 관리/릴리즈하는 workflow
+를 함께 가져가야 합니다.
 
-## Priority buckets
+## 우선순위 bucket
 
-The buckets below are designed for migration planning, not final deletion decisions.
-If something appears in a lower bucket, that does NOT mean “remove it.”
-It means “review after core migration is safe.”
+이 bucket은 삭제 결정을 위한 것이 아니라 migration planning을 위한 것입니다.
+낮은 bucket에 있다고 해서 자동 제외를 뜻하지 않습니다.
 
-## P0 — Must migrate for full `querypie.com` replacement
+## P0 — full replacement를 위해 반드시 이관해야 하는 영역
 
-These should be treated as default in-scope and required.
-
-### Public pages and route families
-
+### Public page / route family
 - home
-- plans/pricing
+- plans / pricing
 - company/about-us
 - company/certifications
 - company/contact-us
-- company/news and news detail
+- company/news / detail
 - legal pages
-- features/demo list/detail/download
-- features/documentation list/detail/download
-- blog articles and blog landing behavior
-- whitepaper articles and whitepaper landing behavior
+- features/demo list / detail / download
+- features/documentation list / detail / download
+- blog article / landing behavior
+- whitepaper article / landing behavior
 - solutions/aip family
 - solutions/acp family
-- key FDE/FDES public pages or equivalent destinations
+- 핵심 FDE/FDES public pages 또는 명확한 대체 경로
 - search page / public search UX
 
-### User-facing functional flows
-
-- contact-us submission
-- content lead/download submission
+### User-facing 기능
+- contact-us submit
+- content lead/download submit
 - community-license apply
-- demo CTA / request flows
-- file and gated-download delivery
+- demo CTA / request flow
+- file / gated download delivery
 
 ### Migration support work
-
 - legacy permalink mapping
-- redirect matrix for old URLs
-- locale-preserving redirects
+- old URL redirect matrix
+- locale-preserving redirect
 - production-grade analytics parity
-- SEO continuity for top landing pages
+- top landing page 중심 SEO continuity
 
-## P1 — Strongly recommended, but can be staged after P0 if necessary
+## P1 — 강하게 권장되지만, P0 직후 단계적으로 진행 가능
 
-These are important to a high-quality replacement, but some can follow immediately after core parity.
+- CMS 타입 커버리지 확대
+- SEO server persistence
+- stage -> production release workflow
+- 콘텐츠 운영 가이드
+- 디자인 시스템 정리
+- placeholder IA 제거
+- route/redirect 자동 테스트 강화
+- post-cutover 모니터링 체계 정비
 
-### Operations and management improvements
+## P2 — 사용자 리뷰가 필요한 영역
 
-- complete CMS type coverage for all actively used content families
-- server-side SEO persistence
-- editorial release workflow from stage to production
-- authoring/operations guide for editors
+이 항목들은 자동 제외하면 안 되고, inventory를 만든 뒤 사용자와 함께 판정해야 합니다.
 
-### Design/system improvements that support scale
+- legacy wiki / docs public surface
+- `resources/discover/*`, `resources/learn/*` 세부 family
+- archive / author / tag / AMP 같은 historical artifact
+- old product/platform/security alias
+- 외부 링크가 아직 사용 중일 수 있는 public asset path
 
-- unify visual patterns across all migrated families
-- eliminate placeholder/temporary IA artifacts
-- consolidate repeated CTA and link logic
-- strengthen route-level and redirect-level automated tests
+## P3 — 제외 가능성이 높지만 리뷰 후 확정해야 하는 영역
 
-### Observability improvements
+- scanner / probe path
+  - `.php`, `xmlrpc`, dotfile, phpinfo 계열
+- malformed JavaScript pseudo-URL
+- 분명한 garbage path / hostile traffic path
+- 명백히 internal/debug residue인 경로
 
-- runtime-visible 404 tracking for unmatched routes
-- post-cutover monitoring dashboard/checklist
-- 404/500 regression sampling after rollout
+권장 처리:
+- real page로 이관하지 않음
+- 404/410 유지
+- homepage나 product page로 redirect하지 않음
 
-## P2 — Review-needed features/functions
+## 초기 분류 요약
 
-These should be inventoried and reviewed by the user before deciding whether they must remain, be redesigned, or be retired.
-These are not safe to drop silently.
-
-### Candidate review-needed items
-
-- legacy `wiki/*` surface from `corp-web-app`
-- docs-related public surfaces not clearly migrated into `corp-web-v2`
-- older discoverability/listing aliases (`resources/discover/*`, `resources/learn/*` variants)
-- historical article archive constructs
-  - author pages
-  - tag archives
-  - AMP variants
-- internal or semi-public entry points accidentally reachable from production
-- old product/platform/security aliases whose canonical IA is changing
-- public assets or media path conventions relied on by external links
-
-Recommended review method:
-- keep them in scope until classified
-- then review one family at a time with the user
-
-## P3 — Likely excludable or de-prioritizable, pending user review
-
-These are the items that currently look less important to keep as first-class migrated experiences, but they still require explicit confirmation before exclusion.
-
-### Likely excludable or not first-class migration targets
-
-- probe/scanner-only paths
-  - phpinfo/php/xmlrpc/dotfile probes
-- malformed JavaScript pseudo-URLs or broken encoded paths
-- obsolete machine-generated image resize URLs when original assets are no longer needed
-- clearly internal-only experiment/debug pages with no public value
-- stale duplicate legacy aliases where a canonical replacement is already in place and validated
-
-Important:
-- this bucket is only a recommendation bucket
-- do not remove these without review if they might still carry user or SEO value
-
-## Initial feature classification table
-
-| Family / Function | Current recommendation | Why |
+| 영역 | 현재 권장 분류 | 이유 |
 |---|---|---|
-| Home / Plans / Company / Legal | Must migrate | Core public site surface |
-| Demo / Documentation | Must migrate | Core public content and conversion surface |
-| Blog / Whitepaper | Must migrate | Search and long-tail traffic value |
-| Solutions AIP / ACP / FDES | Must migrate | Major IA gap in latest v2, still public-facing |
-| Search | Must migrate | Legacy public capability still part of site surface |
-| Contact / Download / Community License | Must migrate | Core conversion flows |
-| Legacy permalinks / redirects | Must migrate | Required to avoid traffic and SEO loss |
-| Analytics / event tracking parity | Must migrate | Functional replacement, not optional polish |
-| CMS release workflow | Strongly recommended | Important for safe long-term ownership |
-| Wiki/docs legacy surfaces | Review needed | May need migration, redirect, or retirement decision |
-| Archive/author/tag/AMP legacy pages | Review needed | Some may still have SEO or external-link value |
-| Scanner/probe paths | Likely excludable | Should not be treated as real content |
-| Malformed URLs / JS pseudo-URLs | Likely excludable | No real user value |
+| Home / Plans / Company / Legal | 반드시 이관 | 핵심 public surface |
+| Demo / Documentation | 반드시 이관 | 핵심 콘텐츠 / 전환 surface |
+| Blog / Whitepaper | 반드시 이관 | 검색 / 장기 유입 가치 |
+| Solutions AIP / ACP / FDES | 반드시 이관 | 현재 v2의 가장 큰 parity gap |
+| Search | 반드시 이관 | legacy public capability |
+| Contact / Download / Community License | 반드시 이관 | 핵심 전환 기능 |
+| Legacy permalink / redirect | 반드시 이관 | 트래픽/SEO 손실 방지 |
+| Analytics / event tracking | 반드시 이관 | 기능 대체 범주 |
+| CMS release workflow | 강하게 권장 | 운영 완결성 |
+| Legacy wiki/docs surface | 리뷰 필요 | 이관/redirect/폐기 판단 필요 |
+| archive/author/tag/AMP | 리뷰 필요 | SEO/외부 링크 가치 가능성 |
+| scanner/probe path | 제외 가능성 높음 | 실제 public content 아님 |
+| malformed path | 제외 가능성 높음 | 유저 가치 없음 |
 
-## Recommended working order
+## 권장 실행 순서
 
-Given the revised goal, the migration sequence should be:
+1. 현재 `querypie.com` 전체 page/function inventory 작성
+2. legacy route family를 owner/source repo 기준으로 정리
+3. P0 parity 작업 수행
+   - 특히 Solutions
+   - Search
+   - historical permalink continuity
+4. tracking / analytics / conversion parity 정리
+5. CMS / release workflow 정리
+6. review-needed / likely-excludable 영역을 사용자와 검토
 
-1. Full public route inventory of current `querypie.com`
-2. Full page/function inventory mapped to legacy source repos
-3. P0 parity work for missing public families
-   - especially Solutions and Search
-4. Exact permalink and redirect mapping for legacy URLs
-5. Tracking / SEO / conversion parity
-6. CMS/editorial improvements
-7. Design cleanup and non-critical IA optimization
-8. User review of review-needed / likely-excludable families
+## 바로 이어서 필요한 문서
 
-## Immediate next tasks implied by this policy
+다음 위키 문서를 이어서 만드는 것이 좋습니다.
 
-### Task 1. Build a complete page/function inventory wiki page
+1. `querypie.com Page and Function Inventory`
+2. `Solutions Migration Plan`
+3. `Search Migration Plan`
+4. `Legacy Permalink Mapping Plan`
+5. `Tracking and Analytics Parity Checklist`
 
-Include:
-- legacy route family
-- current traffic evidence if available
-- source repo ownership
-- v2 status
-- migration priority
-- user review status
+## 결론
 
-### Task 2. Build a Solutions migration plan
+지금부터의 migration 기본 정책은 다음과 같습니다.
 
-Because this is the largest obvious public gap.
-
-### Task 3. Build a Search migration plan
-
-Because search is part of replacement parity, not optional polish.
-
-### Task 4. Build an exact legacy permalink mapping set
-
-Start with:
-- blog
-- whitepaper
-- resources/learn
-- news aliases
-- product/platform/security aliases
-
-### Task 5. Build tracking parity checklist
-
-Include:
-- pageview parity
-- CTA click events
-- form submit events
-- download events
-- production validation plan
-
-## Bottom line
-
-The default migration policy should now be:
-
-- `corp-web-v2` is replacing the whole `querypie.com` website
-- the primary target is whole-site page/function parity
-- repo consolidation and design renewal are the two strategic improvements
-- everything else should default toward migration, not exclusion
-- exclusions should be explicitly reviewed by the user after the feature list is fully inventoried
+- `corp-web-v2`는 `querypie.com` 전체 replacement target이다.
+- 핵심 개선 축은 레포 통합과 디자인 개편이다.
+- 그 외 영역은 기본적으로 “모두 옮긴다”가 원칙이다.
+- 제외는 inventory 작성 후 사용자 리뷰로 결정한다.
+- Solutions / Search / permalink / analytics parity는 모두 P0 관점으로 다뤄야 한다.
