@@ -11,6 +11,26 @@ Operational evidence used:
 - Google Search Console top pages for `https://www.querypie.com/` (90d)
 - Vercel Runtime Log 404 samples from legacy production `www.querypie.com` (recent 24h)
 
+## Progress status
+
+### Workflow rule
+
+This wiki page should be updated at major work stages so the migration analysis and planning process is reviewable incrementally.
+
+### Current stage snapshot (2026-04-25)
+
+Completed so far:
+- migration goal re-framed as full `querypie.com` replacement
+- legacy repo/content/function surface inspected
+- current `corp-web-v2` public surface inspected
+- top search/404 operational evidence incorporated
+- initial migration buckets and phased execution plan written
+- separate 404 prevention redirect-rules page published
+
+Next expected major wiki update:
+- row-by-row `querypie.com` page and function inventory
+- with per-family status, owner, v2 parity, and review bucket
+
 ## Mission statement
 
 `corp-web-v2` should be treated as the full replacement target for the current `querypie.com` website.
