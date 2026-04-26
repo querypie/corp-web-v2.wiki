@@ -1,40 +1,40 @@
 # querypie.com Demo 콘텐츠 비교 테이블
 
-최종 업데이트: 2026-04-26
+최종 업데이트: 2026-04-26 (PR #46 기준 갱신)
 
 원본 기준 문서: [[querypie-com-Content-Migration-Comparison-Table]]
 전략 문서: [[querypie-com-Content-Migration-Type-Strategy]]
 
 기준으로 사용한 커밋:
-- `querypie/corp-web-v2` `origin/main`: `da4497e9d5fb27031985794d88458636dbe0eb0f` (`da4497e` `feat: 남은 demo 콘텐츠를 MDX canonical route로 이관 (#41)`)
+- `querypie/corp-web-v2` `feat/demo-missing-content-restore` / Draft PR `#46`: `c315f6d1a3b3674fcf4228fed2018ceceb441b89` (`c315f6d` `feat: 누락된 demo webinar 27 콘텐츠 복원`)
 - `querypie/corp-web-app` `main`: `c1355a5df5c4c68431a1d5a7507382f33fa6ba08`
 - `querypie/corp-web-contents` `main`: `0ecd28031bd13c0ad5f334ad512a51b758e4808b`
 
 ## 전략 문서 기준 요약
 
 - [[querypie-com-Content-Migration-Type-Strategy]] 기준으로 Demo detail 콘텐츠는 전부 `MDX`로 분류합니다.
-- 사용자가 지정한 완료 기준은 legacy `/features/**`가 아니라 별도 public canonical URI 존재 여부입니다. latest `origin/main` 기준으로 `ACP Features`, `AIP Features`, `Use Cases`, `Webinars(1~26)`가 실제 MDX detail canonical route로 이관되었습니다.
+- 사용자가 지정한 완료 기준은 legacy `/features/**`가 아니라 별도 public canonical URI 존재 여부입니다. Draft PR `#46` head 기준으로 `ACP Features`, `AIP Features`, `Use Cases`, `Webinars(1~27)`가 실제 MDX detail canonical route로 이관되었습니다.
 - 공개 canonical route는 category별 short route(`/demo/acp/:id/:slug`, `/demo/aip/:id/:slug`, `/demo/use-cases/:id/:slug`, `/webinars/:id/:slug`)를 사용합니다.
 - `/features/demo` 목록 페이지는 현재도 legacy 경로입니다. 이 문서에서는 list가 아니라 separate public detail canonical route 기준으로 완료 여부를 판정합니다.
-- 다만 `webinars > 27 > air-company-ai-agent-security-webinar`는 현재 `corp-web-contents` 원본과 v2 구현 모두에서 대응 MDX source를 확인하지 못했습니다.
+- `webinars > 27 > air-company-ai-agent-security-webinar`는 `corp-web-contents` 현재 main에는 없지만 git history(`8961042f942cf3e707ca71077f807c35cf9c05c3`)에서 JA MDX와 이미지를 확인해 복원했습니다.
 
 ## 집계 요약
 
 - 총 비교 행 수: `83`
-- MDX 마이그레이션 완료: `82`
-- 아직 MDX 마이그레이션 미완료 또는 미확인: `1`
+- MDX 마이그레이션 완료: `83`
+- 아직 MDX 마이그레이션 미완료 또는 미확인: `0`
 - 세부 분류별 현황:
   - `acp-features`: `26/26` MDX 이관 완료
   - `aip-features`: `1/1` MDX 이관 완료
   - `use-cases`: `29/29` MDX 이관 완료
-  - `webinars`: `26/27` MDX 이관 완료 (`1/27` 미확인)
+  - `webinars`: `27/27` MDX 이관 완료
 
 ## 추천 이관 유형 요약
 
 - `MDX` 추천 대상: `83`
-- 이 중 실제 MDX 마이그레이션 완료: `82`
+- 이 중 실제 MDX 마이그레이션 완료: `83`
 - 추천은 `MDX`이지만 아직 비-MDX 구현 상태: `0`
-- 추천도 `MDX`이고 경로도 아직 미확인: `1`
+- 추천도 `MDX`이고 경로도 아직 미확인: `0`
 
 ## 문서 목적
 
