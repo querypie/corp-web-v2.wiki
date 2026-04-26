@@ -69,6 +69,7 @@ corp-web-v2의 최신 이관 계획, 콘텐츠 현황, redirect 규칙을 보는
 
 ### 기타
 - [[MDX]]
+- [[Public-Content-URL-Naming-Convention]]
 
 ## 현재 기준 정리
 - 중복되던 readiness / scope 문서는 삭제하고, 통합 기준 문서로 정리했습니다.
