@@ -30,11 +30,9 @@
 즉, 구현 현황 판단에서는 없는 셈으로 취급합니다.
 
 - `src/app/[locale]/features/demo/page.tsx`
-- `src/app/[locale]/features/documentation/page.tsx`
 
 같은 이유로 다음 public path들도 이 문서에서는 canonical family route가 아닙니다.
 - `/features/demo`
-- `/features/documentation`
 
 이들은 legacy entrypoint일 뿐이며, family별 public content migration 완료 근거로 사용하지 않습니다.
 
@@ -54,7 +52,7 @@
 - internal utility route
 - product / solutions IA 전체 개편
 - legacy compatibility redirect의 세부 매핑 표
-- `/features/demo`, `/features/documentation` 기반의 legacy hub/list 해석
+- `/features/**` 기반의 legacy hub/list 해석
 
 ## Core principles
 
@@ -101,7 +99,6 @@
 
 다음과 같은 legacy hub/filter path는 canonical family route가 아닙니다.
 - `/features/demo`
-- `/features/documentation`
 - `?category=blogs`
 - `?category=white-papers`
 - `?category=use-cases`
@@ -155,7 +152,7 @@ Path examples in this document omit locale for readability.
 ## Latest main implementation snapshot
 
 이 표는 latest `main`에서 실제로 dedicated public route가 존재하는지 여부를 기록합니다.
-여기서 `/features/demo`와 `/features/documentation` legacy list route는 제외합니다.
+여기서 legacy `/features/**` list route는 제외합니다.
 
 | Family | Expected canonical list | Expected canonical detail | Latest main status | Evidence |
 | --- | --- | --- | --- | --- |
@@ -236,7 +233,6 @@ latest main에는 여전히 아래 helper/config가 legacy hub 경로를 참조�
 
 예:
 - `getPublicListHref("demo") -> /features/demo`
-- `getPublicListHref("documentation") -> /features/documentation`
 - demo/documentation category config도 `?category=...`를 붙인 legacy hub path를 사용
 
 하지만 이 문서에서는 이것을 canonical naming 근거로 사용하지 않습니다.
@@ -316,7 +312,7 @@ latest main에는 여전히 아래 helper/config가 legacy hub 경로를 참조�
 
 1. dedicated canonical public route가 있어야 구현으로 인정한다.
 2. legacy hub/filter route만 존재하면 미구현으로 본다.
-3. `/features/demo`와 `/features/documentation` list route는 이 문서 기준에서 없는 셈으로 본다.
+3. legacy `/features/**` list route는 이 문서 기준에서 없는 셈으로 본다.
 4. family별 list/detail prefix가 모두 canonical naming과 맞아야 완료로 본다.
 5. detail만 있고 list가 없으면 부분 구현으로 본다.
 
