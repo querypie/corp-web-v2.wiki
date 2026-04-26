@@ -40,13 +40,14 @@ corp-web-v2의 최신 이관 계획, 콘텐츠 현황, redirect 규칙을 보는
 
 ## 권장 읽기 순서
 1. [[querypie-com-Migration-Inventory-and-Execution-Plan]]
-2. [[Solutions-Migration-Plan]]
-3. [[Search-Migration-Plan]]
-4. [[Permalink-and-Redirect-Exact-Mapping-Plan]]
-5. [[404-Prevention-Redirect-Rules]]
-6. [[querypie-com-Content-Migration-Comparison-Table]]
-7. 필요한 family별 상세 comparison table
-8. [[querypie-com-Content-Migration-Type-Strategy]]
+2. [[stage-v2-Content-E2E-Verification-Report]]
+3. [[Solutions-Migration-Plan]]
+4. [[Search-Migration-Plan]]
+5. [[Permalink-and-Redirect-Exact-Mapping-Plan]]
+6. [[404-Prevention-Redirect-Rules]]
+7. [[querypie-com-Content-Migration-Comparison-Table]]
+8. 필요한 family별 상세 comparison table
+9. [[querypie-com-Content-Migration-Type-Strategy]]
 
 ## 문서 구조
 
@@ -55,6 +56,9 @@ corp-web-v2의 최신 이관 계획, 콘텐츠 현황, redirect 규칙을 보는
 - [[Solutions-Migration-Plan]]
 - [[Search-Migration-Plan]]
 - [[Permalink-and-Redirect-Exact-Mapping-Plan]]
+
+### 검증 / E2E
+- [[stage-v2-Content-E2E-Verification-Report]]
 
 ### redirect / cutover
 - [[404-Prevention-Redirect-Rules]]
