@@ -49,7 +49,7 @@ latest `origin/main` `da4497e` 기준으로는 이 두 전제가 모두 더 이�
 
 짧게 말하면 현재 상태는 다음과 같습니다.
 
-- `corp-web-v2`의 public 콘텐츠/라우팅 기반은 이전 문서 시점보다 분명히 더 완성되었습니다.
+- `corp-web-v2`의 public 콘텐츠/라우팅 기반은 이전 문서 시점보다 분명히 더 완성되었습니다. 다만 `/features/**`는 legacy로 간주합니다.
 - Solutions는 더 이상 최상위 미구현 blocker가 아닙니다.
 - Demo도 더 이상 “ACP만 current-main 구현” 상태가 아닙니다.
 - 하지만 아직 `querypie.com` 전체 replacement readiness 상태는 아닙니다.
@@ -80,8 +80,10 @@ latest `origin/main` `da4497e` 기준으로는 이 두 전제가 모두 더 이�
 - `/company/certifications`
 - `/company/contact-us`
 - `/company/news`
-- `/features/demo`
-- `/features/documentation`
+
+참고:
+- `/features/demo`와 `/features/documentation`는 current-main/stage에서 보이더라도 legacy 경로로만 간주합니다.
+- 별도 non-legacy list URI가 생기기 전까지 Demo list와 Documentation family는 구현 완료로 세지 않습니다.
 
 ### Demo MDX canonical detail
 latest main 기준 실제 canonical detail route family:
@@ -107,11 +109,12 @@ latest main 기준 실제 canonical detail route family:
 이 수치는 legacy `corp-web-contents/pages/features/demo/**`의 detail count와 일치합니다.
 
 ### Documentation
-current-main public route surface:
+current-main에서 실제 보이는 경로는 아직 아래 legacy surface에 머뭅니다.
 - `/features/documentation`
 - `/features/documentation/[slug]`
 - `/features/documentation/[slug]/download`
 
+이 보고서 기준에서는 위 경로들만으로는 구현 완료로 보지 않습니다.
 현재 허브 문서에서 직접 추적하는 대표 legacy row는 다음 4개입니다.
 - `acp-introduction-download`
 - `aip-introduction-download`
@@ -159,7 +162,7 @@ current-main 기준 public route surface:
 ## 1-2. 콘텐츠 관점 현재 판단
 
 ### 이미 크게 닫힌 영역
-- core/static public surface
+- core/static public surface(legacy `/features/**` 제외)
 - Demo canonical detail route family
 - Solutions canonical route + content
 - legal route family
@@ -168,11 +171,14 @@ current-main 기준 public route surface:
 1. Search
 - 콘텐츠 문제가 아니라 public capability 자체 부재입니다.
 
-2. Documentation continuity
-- 대표 managed documentation row 중 일부는 아직 current-main 대응 경로가 비어 있습니다.
-- download alias 및 exact mapping 정리가 필요합니다.
+2. Documentation non-legacy exposure
+- 일반 documentation family는 아직 `/features/documentation/**`로만 보입니다.
+- 대표 managed documentation row 중 일부는 current-main 대응 경로가 비어 있고, 나머지도 non-legacy public URI가 없습니다.
 
-3. Blog / White Paper permalink continuity
+3. Demo list non-legacy exposure
+- Demo detail canonical route는 존재하지만 Demo list는 아직 `/features/demo`에 머뭅니다.
+
+4. Blog / White Paper permalink continuity
 - detail route와 content id는 존재하지만, legacy URL continuity가 닫혔다고 보기는 아직 이릅니다.
 
 4. Demo / Documentation / Solutions의 stage/public 품질 검증
@@ -190,12 +196,12 @@ current-main 기준 public route surface:
 - `/company/contact-us`
 - `/company/news`
 - `/company/news/[slug]`
-- `/features/demo`
-- `/features/demo/[slug]`
-- `/features/demo/[slug]/download`
-- `/features/documentation`
-- `/features/documentation/[slug]`
-- `/features/documentation/[slug]/download`
+- `/features/demo` (legacy)
+- `/features/demo/[slug]` (legacy)
+- `/features/demo/[slug]/download` (legacy)
+- `/features/documentation` (legacy)
+- `/features/documentation/[slug]` (legacy)
+- `/features/documentation/[slug]/download` (legacy)
 - `/demo/acp/[id]/[[...rest]]`
 - `/demo/aip/[id]/[[...rest]]`
 - `/demo/use-cases/[id]/[[...rest]]`

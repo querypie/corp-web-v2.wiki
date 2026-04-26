@@ -10,7 +10,7 @@
 ## 문서 목적
 
 - 기능 구현 방식보다 먼저 legacy `querypie.com` public 콘텐츠가 latest `corp-web-v2` main 기준으로 어디까지 대응되는지 hub 관점에서 정리합니다.
-- `새 웹사이트 path link`는 latest `origin/main` 코드에 실제로 존재하는 public route family를 기준으로 적었습니다.
+- `새 웹사이트 path link`는 latest `origin/main` 코드에 실제로 존재하는 non-legacy public route family를 우선 기준으로 적었습니다. `/features/**`는 legacy 참고 경로로만 다룹니다.
 - row-level 세부 비교는 split 문서에서 계속 관리하되, 이 허브 문서는 “latest main current state”를 우선 설명합니다.
 
 ## 이번 재작성의 핵심
@@ -39,12 +39,13 @@ latest `origin/main` `da4497e` 기준으로는 둘 다 더 이상 맞지 않습�
 - `internal/**`, `sales-deck/**` 계열은 이번 public 콘텐츠 비교 범위에서 제외합니다.
 - locale별 개별 경로를 모두 나열하지 않고 대표 canonical 경로를 적습니다.
 - Demo / Blog / White Paper / Legal은 split 문서를 supporting detail로 유지합니다.
+- `/features/**`는 legacy 경로로 간주하며, 별도 public URI가 없는 경우 구현 완료로 세지 않습니다.
 - 이 허브 문서는 latest main 기준 family-level current state와 대표 row를 우선 정리합니다.
 
 ## latest main verified 요약
 
 현재 직접 확인한 family-level 기준:
-- core/static 대표 public page surface: `8`
+- core/static 대표 public page surface(legacy `/features/**` 제외): `6`
 - demo canonical detail entry: `82`
   - ACP `26`
   - AIP `1`
@@ -79,8 +80,8 @@ supporting split pages:
 | company > certifications | [/company/certifications](https://www.querypie.com/company/certifications) | [/company/certifications](https://www-v2.querypie.com/company/certifications) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
 | company > contact us | [/company/contact-us](https://www.querypie.com/company/contact-us) | [/company/contact-us](https://www-v2.querypie.com/company/contact-us) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
 | company > news | [/company/news](https://www.querypie.com/company/news) | [/company/news](https://www-v2.querypie.com/company/news) | 정적 페이지 | 회사 정보 정적 페이지. news detail route도 current-main에 존재합니다. |
-| features > demo | [/features/demo](https://www.querypie.com/features/demo) | [/features/demo](https://www-v2.querypie.com/features/demo) | 정적 페이지 | Demo 목록 페이지. detail은 canonical MDX route family로 분리됩니다. |
-| features > documentation | [/features/documentation](https://www.querypie.com/features/documentation) | [/features/documentation](https://www-v2.querypie.com/features/documentation) | 정적 페이지 | Documentation 목록 페이지. detail / download route skeleton이 current-main에 존재합니다. |
+| features > demo | [/features/demo](https://www.querypie.com/features/demo) | — | 정적 페이지 | stage/current-main에서 보이는 `/features/demo`는 legacy 목록 경로입니다. 별도 non-legacy demo list URI가 아직 없어 구현 완료로 세지 않습니다. |
+| features > documentation | [/features/documentation](https://www.querypie.com/features/documentation) | — | 정적 페이지 | stage/current-main에서 보이는 `/features/documentation`는 legacy 목록 경로입니다. 별도 non-legacy documentation list URI가 아직 없어 구현 완료로 세지 않습니다. |
 | plans | [/plans](https://www.querypie.com/plans) | [/plans](https://www-v2.querypie.com/plans) | 정적 페이지 | Plans 정적 페이지. ko/ja locale 변형이 존재합니다. |
 
 ## 2. Demo 콘텐츠
@@ -108,9 +109,9 @@ latest main 기준 canonical detail route family:
 | 기존 웹사이트 기준 breadcrumbs / 경로명 | 기존 웹사이트 path link | 새 웹사이트 path link | 추천 이관 유형 | 메모 노트 |
 | --- | --- | --- | --- | --- |
 | features > documentation > acp introduction download | [/features/documentation/acp-introduction-download](https://www.querypie.com/features/documentation/acp-introduction-download) | — | MDX | latest main 기준으로도 대응 public detail route를 찾지 못했습니다. |
-| features > documentation > aip introduction download | [/features/documentation/aip-introduction-download](https://www.querypie.com/features/documentation/aip-introduction-download) | [/features/documentation/aip-introduction-download](https://www-v2.querypie.com/features/documentation/aip-introduction-download) | MDX | managed content(`introduction`)로 제공됩니다. |
-| features > documentation > glossary items | [/features/documentation/glossary-items](https://www.querypie.com/features/documentation/glossary-items) | [/features/documentation/glossary-items](https://www-v2.querypie.com/features/documentation/glossary-items) | MDX | managed content(`glossary`)로 제공됩니다. |
-| features > documentation > querypie install guide | [/features/documentation/querypie-install-guide](https://www.querypie.com/features/documentation/querypie-install-guide) | [/features/documentation/querypie-install-guide](https://www-v2.querypie.com/features/documentation/querypie-install-guide) | MDX | managed content(`manuals`)로 제공됩니다. |
+| features > documentation > aip introduction download | [/features/documentation/aip-introduction-download](https://www.querypie.com/features/documentation/aip-introduction-download) | — | MDX | current-main에서 보이는 경로는 legacy `/features/**` 뿐입니다. 별도 non-legacy public URI가 없어 아직 구현 완료로 보지 않습니다. |
+| features > documentation > glossary items | [/features/documentation/glossary-items](https://www.querypie.com/features/documentation/glossary-items) | — | MDX | current-main에서 보이는 경로는 legacy `/features/**` 뿐입니다. 별도 non-legacy public URI가 없어 아직 구현 완료로 보지 않습니다. |
+| features > documentation > querypie install guide | [/features/documentation/querypie-install-guide](https://www.querypie.com/features/documentation/querypie-install-guide) | — | MDX | current-main에서 보이는 경로는 legacy `/features/**` 뿐입니다. 별도 non-legacy public URI가 없어 아직 구현 완료로 보지 않습니다. |
 
 ## 4. Blog 콘텐츠
 
@@ -171,7 +172,8 @@ latest `origin/main` 기준으로 가장 큰 변화는 다음 두 가지입니�
 
 현재 main의 public 콘텐츠 관점에서 남은 대표 미대응 항목은 주로 아래에 집중됩니다.
 - legacy search route
-- 일부 documentation detail / download continuity
+- 일반 documentation family의 non-legacy public URI 부재
+- demo list family의 non-legacy public URI 부재
 - blog / white-paper / demo / solutions의 legacy permalink continuity
 
-반대로 core/static, demo canonical routes, solutions, legal route family는 latest main 기준으로 확실히 전진한 상태입니다.
+반대로 core/static(legacy `/features/**` 제외), demo canonical detail routes, solutions, legal route family는 latest main 기준으로 확실히 전진한 상태입니다.

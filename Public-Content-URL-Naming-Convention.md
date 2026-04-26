@@ -9,7 +9,7 @@
 ## Source of truth
 
 - Product repo: `querypie/corp-web-v2`
-- Latest inspected main SHA: `e634bcfa51d10468bfd31b886d09ec16e264a372`
+- Latest inspected main SHA: `da4497e9d5fb27031985794d88458636dbe0eb0f`
 - Inspected on latest main:
   - `next.config.ts`
   - `src/app/[locale]/blog/[id]/[[...rest]]/page.tsx`
@@ -74,11 +74,11 @@
 
 ### 3. Canonical family route와 legacy filter/list route를 구분한다
 
-다음과 같은 기존 경로는 category filter 또는 transitional hub로 남을 수 있습니다.
+다음과 같은 기존 경로는 category filter 또는 transitional hub가 아니라 이 문서 기준에서 명시적으로 legacy로 간주합니다.
 - `/features/demo`
 - `/features/documentation`
 
-하지만 family별 canonical content route는 별도의 stable prefix를 가져야 합니다.
+이 경로들이 열리더라도 family 구현 완료 근거로 사용하지 않습니다. family별 canonical content route는 별도의 stable prefix를 가져야 합니다.
 
 예:
 - blog canonical family: `/blog`
@@ -110,11 +110,11 @@ Path examples in this document omit locale for readability.
 
 | Family | Canonical list | Canonical detail | Naming rule | Notes |
 | --- | --- | --- | --- | --- |
-| Demo hub | `/demo` | — | recommended short section name | demo family의 target top-level hub |
+| Demo hub | `/demo` | — | recommended short section name | target top-level hub. current-main/stage에는 아직 dedicated list route가 없습니다. |
 | Demo ACP | `/demo/acp` | `/demo/acp/:id/:slug` | fixed product abbreviation | ACP demo family |
 | Demo AIP | `/demo/aip` | `/demo/aip/:id/:slug` | fixed product abbreviation | AIP demo family |
 | Demo use cases | `/demo/use-cases` | `/demo/use-cases/:id/:slug` | plural | collection meaning이 강함 |
-| Demo webinars | `/demo/webinars` | `/demo/webinars/:id/:slug` | plural | event/content archive 성격 |
+| Demo webinars | `/webinars` | `/webinars/:id/:slug` | plural | webinar family는 top-level plural segment 사용 |
 | Documentation transitional hub | `/features/documentation` | — | legacy/transitional hub | family별 canonical route와 구분 |
 | Blog | `/blog` | `/blog/:id/:slug` | singular | industry convention상 `/blog` 권장 |
 | White Papers | `/white-papers` | `/white-papers/:id/:slug` | plural | collection meaning이 강함 |
@@ -156,8 +156,8 @@ Path examples in this document omit locale for readability.
 ### Webinars
 
 사용 규칙:
-- list: `/demo/webinars`
-- detail: `/demo/webinars/:id/:slug`
+- list: `/webinars`
+- detail: `/webinars/:id/:slug`
 
 이유:
 - webinar archive / hub는 plural naming이 일반적입니다.
@@ -179,21 +179,21 @@ Path examples in this document omit locale for readability.
 - `/blog` + `/blog/:id/:slug`
 - `/white-papers` + `/white-papers/:id/:slug`
 - `/demo/use-cases` + `/demo/use-cases/:id/:slug`
-- `/demo/webinars` + `/demo/webinars/:id/:slug`
+- `/webinars` + `/webinars/:id/:slug`
 - `/demo/acp` + `/demo/acp/:id/:slug`
 - `/demo/aip` + `/demo/aip/:id/:slug`
 
 ### Don't
 - `/white-papers` + `/white-paper/:id/:slug`
 - `/demo/use-cases` + `/demo/use-case/:id/:slug`
-- `/demo/webinars` + `/demo/webinar/:id/:slug`
+- `/webinars` + `/demo/webinar/:id/:slug`
 - `/blog` + `/blogs/:id/:slug`
 
 ## Relationship with legacy routes
 
 이 naming convention은 canonical route naming 기준입니다.
 
-따라서 아래 경로는 canonical target이 아니라 legacy / transitional entrypoint로 취급할 수 있습니다.
+따라서 아래 경로는 canonical target이 아니라 legacy entrypoint로 취급합니다.
 - `/features/demo`
 - `/features/documentation`
 - `?category=blogs`
@@ -202,8 +202,8 @@ Path examples in this document omit locale for readability.
 - `?category=webinars`
 
 권장 방향:
-- family별 전용 list page가 생기면 그 페이지를 canonical list로 사용한다.
-- legacy filter path는 필요 시 canonical route로 redirect하거나 보조 허브로 유지한다.
+- family별 전용 list page가 생기기 전까지는 해당 family list는 미구현으로 본다.
+- legacy filter path는 필요 시 canonical route로 redirect하거나 보조 허브로만 유지한다.
 
 ## ID and slug pattern
 
@@ -242,55 +242,55 @@ target canonical naming 기준은 다음과 같습니다.
 - `/demo/aip/:id/:slug`
 - `/demo/use-cases`
 - `/demo/use-cases/:id/:slug`
-- `/demo/webinars`
-- `/demo/webinars/:id/:slug`
+- `/webinars`
+- `/webinars/:id/:slug`
 - `/blog`
 - `/blog/:id/:slug`
-- `/white-papers`
-- `/white-papers/:id/:slug`
+- `/white-paper`
+- `/white-paper/:id/:slug`
 - `/company/news`
 - `/company/news/:slug`
 
 핵심 요약:
-- list/detail prefix는 항상 동일
-- `blog`는 singular
-- `white-papers`, `use-cases`, `webinars`는 plural
-- `acp`, `aip`는 acronym segment를 그대로 유지
+- list/detail prefix는 항상 동일해야 합니다.
+- `blog`는 singular family를 유지합니다.
+- `use-cases`, `webinars`는 plural collection naming을 사용합니다.
+- `acp`, `aip`는 acronym segment를 그대로 유지합니다.
+- `/features/**`는 canonical target이 아니라 legacy 진입 경로입니다.
 
-## Current-code mismatch inventory on latest main
+## Current-state inventory on latest main
 
-아래 표는 이 문서의 target canonical naming과 `e634bcfa51d10468bfd31b886d09ec16e264a372` 기준 최신 `origin/main` 구현 사이의 차이를 정리한 것입니다.
+아래 표는 latest `origin/main` `da4497e9d5fb27031985794d88458636dbe0eb0f` 기준 current state를 정리한 것입니다.
 
 중요:
-- 최신 main 기준 public route는 여전히 `demo`와 `documentation` 공용 허브 중심입니다.
-- 따라서 `/white-paper`는 현재 코드의 대표 불일치 경로가 아니라, 오히려 최신 main에는 전용 `/white-paper` family route 자체가 없습니다.
-- blog / white papers / use cases / webinars / ACP / AIP는 아직 family별 canonical list/detail route로 분리되지 않았습니다.
+- 이 표에서는 `/features/**`를 구현 완료 근거로 쓰지 않습니다.
+- family-level 구현 여부는 separate public URI 존재 여부로 판단합니다.
+- detail route가 구현되어도 dedicated list route가 없으면 list는 미구현으로 남을 수 있습니다.
 
-| Family | Target canonical | Current code on latest main | Status | Evidence |
+| Family | Canonical target | Current state on latest main | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| Demo hub | `/demo` | `/features/demo` | mismatch | `src/app/[locale]/features/demo/page.tsx`, `src/app/sitemap.ts`, `src/constants/navigation.ts` |
-| Demo ACP | `/demo/acp`, `/demo/acp/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=acp-features`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
-| Demo AIP | `/demo/aip`, `/demo/aip/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=aip-features`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
-| Demo use cases | `/demo/use-cases`, `/demo/use-cases/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=use-cases`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/page.tsx`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
-| Demo webinars | `/demo/webinars`, `/demo/webinars/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=webinars`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/page.tsx`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
-| Documentation transitional hub | `/features/documentation` | `/features/documentation` | aligned transitional hub | `src/app/[locale]/features/documentation/page.tsx`, `src/app/sitemap.ts` |
-| Blog | `/blog`, `/blog/:id/:slug` | 전용 route 없음. 현재는 `/features/documentation?category=blogs`, `/features/documentation/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
-| White Papers | `/white-papers`, `/white-papers/:id/:slug` | 전용 route 없음. 현재는 `/features/documentation?category=white-papers`, `/features/documentation/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
-| News | `/company/news`, `/company/news/:slug` | `/company/news`, `/company/news/:slug` | aligned | `src/app/[locale]/company/news/page.tsx`, `src/app/[locale]/company/news/[slug]/page.tsx`, `src/features/content/data.ts` |
+| Demo hub | `/demo` | dedicated list route 없음. stage/current-main에서는 legacy `/features/demo`만 확인됨 | not implemented | `src/app/[locale]/features/demo/page.tsx`, `src/app/sitemap.ts` |
+| Demo ACP detail | `/demo/acp/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/acp/[id]/[[...rest]]/page.tsx` |
+| Demo AIP detail | `/demo/aip/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/aip/[id]/[[...rest]]/page.tsx` |
+| Demo use cases detail | `/demo/use-cases/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/use-cases/[id]/[[...rest]]/page.tsx` |
+| Demo webinars detail | `/webinars/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/webinars/[id]/[[...rest]]/page.tsx` |
+| Documentation family | separate non-legacy list/detail route 필요 | current-main/stage에서는 legacy `/features/documentation/**`만 확인됨 | not implemented | `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
+| Blog detail | `/blog/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/blog/[id]/[[...rest]]/page.tsx` |
+| White paper detail | `/white-paper/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/white-paper/[id]/[[...rest]]/page.tsx` |
+| News | `/company/news`, `/company/news/:slug` | 구현됨 | aligned | `src/app/[locale]/company/news/page.tsx`, `src/app/[locale]/company/news/[slug]/page.tsx` |
 
 ### Observations
 
-1. 현재 구현의 가장 큰 차이는 list/detail family route가 `demo`와 `documentation` 허브로 압축되어 있다는 점입니다.
-2. demo 하위 family는 query-string category(`use-cases`, `aip-features`, `acp-features`, `webinars`)로만 구분되고, detail은 모두 `/features/demo/:slug` 하나로 수렴합니다.
-3. documentation 하위 family는 query-string category(`white-papers`, `blogs`)로만 구분되고, detail은 모두 `/features/documentation/:slug` 하나로 수렴합니다.
-4. 최신 main 기준에는 canonical target과 경쟁하는 `/blog`, `/white-papers`, `/demo/acp`, `/demo/aip`, `/demo/use-cases`, `/demo/webinars` public route 파일이 아직 없습니다.
-5. `news`만 현재 naming convention과 실제 public route가 이미 일치합니다.
+1. latest main 기준으로 demo / blog / white-paper detail canonical route는 이미 별도 public URI를 가집니다.
+2. 반면 Demo list와 Documentation family는 아직 legacy `/features/**` surface에 머물러 있습니다.
+3. 따라서 canonical naming 문서 관점에서도 `/features/demo`, `/features/documentation`는 현행 구현 설명용 legacy reference이지, 완료된 canonical route가 아닙니다.
+4. 앞으로 route work를 할 때는 detail canonical route와 list canonical route를 분리해서 추적해야 합니다.
 
 ### Migration implication
 
-이 표 기준으로 실제 route migration을 진행할 때의 우선순위는 다음과 같습니다.
+이 표 기준 후속 우선순위는 다음과 같습니다.
 
-1. `/features/demo` 아래 category filter 구조를 family별 canonical route로 분리
-2. `/features/documentation` 아래 blog / white paper filter 구조를 family별 canonical route로 분리
-3. canonical route 도입 후 기존 query-based hub를 redirect 또는 transitional hub로 재정의
-4. sitemap, navigation, `getPublicListHref`, `getPublicDetailHref`, metadata canonical 값을 함께 갱신
+1. Demo dedicated list route(`/demo` 또는 category list family) 정의 및 구현
+2. Documentation dedicated public route family 정의 및 구현
+3. legacy `/features/**` 진입 경로의 redirect / transitional policy 명확화
+4. sitemap, navigation, metadata canonical 값이 위 canonical naming과 일치하도록 지속 정리
