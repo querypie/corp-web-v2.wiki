@@ -115,7 +115,7 @@ Path examples in this document omit locale for readability.
 | Demo AIP | `/demo/aip` | `/demo/aip/:id/:slug` | fixed product abbreviation | AIP demo family |
 | Demo use cases | `/demo/use-cases` | `/demo/use-cases/:id/:slug` | plural | collection meaning이 강함 |
 | Demo webinars | `/webinars` | `/webinars/:id/:slug` | plural | webinar family는 top-level plural segment 사용 |
-| Documentation transitional hub | `/features/documentation` | — | legacy/transitional hub | family별 canonical route와 구분 |
+| Documentation legacy hub | `/features/documentation` | — | legacy only / not a canonical family path | family별 canonical route와 구분하며, 구현 완료 근거로 사용하지 않음 |
 | Blog | `/blog` | `/blog/:id/:slug` | singular | industry convention상 `/blog` 권장 |
 | White Papers | `/white-papers` | `/white-papers/:id/:slug` | plural | collection meaning이 강함 |
 | News | `/company/news` | `/company/news/:slug` | plural-looking section name 유지 | company IA 아래에 위치 |
@@ -275,7 +275,7 @@ target canonical naming 기준은 다음과 같습니다.
 | Demo use cases detail | `/demo/use-cases/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/use-cases/[id]/[[...rest]]/page.tsx` |
 | Demo webinars list | `/webinars` | current-main에서는 dedicated list route가 없었고 canonical target만 정의되어 있었다. 이번 구현 배치의 목표는 이 top-level list route를 추가하는 것이다. | target implemented in branch | `src/app/[locale]/webinars/page.tsx`, `src/features/content/config.ts` |
 | Demo webinars detail | `/webinars/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/webinars/[id]/[[...rest]]/page.tsx` |
-| Documentation family | separate non-legacy list/detail route 필요 | current-main/stage에서는 legacy `/features/documentation/**`만 확인됨 | not implemented | `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
+| Documentation family | separate non-legacy list/detail route 필요 | current-main/stage에서 보이는 `/features/documentation/**`는 legacy surface일 뿐이며 canonical public family로 간주하지 않음 | not implemented | `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
 | Blog detail | `/blog/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/blog/[id]/[[...rest]]/page.tsx` |
 | White paper detail | `/white-papers/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/white-papers/[id]/[[...rest]]/page.tsx` |
 | News | `/company/news`, `/company/news/:slug` | 구현됨 | aligned | `src/app/[locale]/company/news/page.tsx`, `src/app/[locale]/company/news/[slug]/page.tsx` |
@@ -284,8 +284,8 @@ target canonical naming 기준은 다음과 같습니다.
 
 1. latest main 기준으로 demo / blog / white-papers detail canonical route는 이미 별도 public URI를 가집니다.
 2. Demo webinars family는 detail route(`/webinars/:id/:slug`)는 있었지만 dedicated list route(`/webinars`)는 없었습니다.
-3. 반면 Demo list hub와 Documentation family는 아직 legacy `/features/**` surface에 머물러 있습니다.
-4. 따라서 canonical naming 문서 관점에서도 `/features/demo`, `/features/documentation`는 현행 구현 설명용 legacy reference이지, 완료된 canonical route가 아닙니다.
+3. 반면 Demo list hub와 Documentation family는 아직 legacy `/features/**` surface에 머물러 있으며, 이 legacy 경로들은 canonical 공개 경로로 세지지 않습니다.
+4. 따라서 canonical naming 문서 관점에서도 `/features/demo`, `/features/documentation`는 현행 구현 설명용 legacy reference일 뿐이며, 정규 canonical path나 구현 완료 family route로 취급하지 않습니다.
 5. 앞으로 route work를 할 때는 detail canonical route와 list canonical route를 분리해서 추적해야 합니다.
 
 ### Migration implication
