@@ -246,8 +246,8 @@ target canonical naming 기준은 다음과 같습니다.
 - `/webinars/:id/:slug`
 - `/blog`
 - `/blog/:id/:slug`
-- `/white-paper`
-- `/white-paper/:id/:slug`
+- `/white-papers`
+- `/white-papers/:id/:slug`
 - `/company/news`
 - `/company/news/:slug`
 
@@ -273,24 +273,26 @@ target canonical naming 기준은 다음과 같습니다.
 | Demo ACP detail | `/demo/acp/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/acp/[id]/[[...rest]]/page.tsx` |
 | Demo AIP detail | `/demo/aip/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/aip/[id]/[[...rest]]/page.tsx` |
 | Demo use cases detail | `/demo/use-cases/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/demo/use-cases/[id]/[[...rest]]/page.tsx` |
+| Demo webinars list | `/webinars` | current-main에서는 dedicated list route가 없었고 canonical target만 정의되어 있었다. 이번 구현 배치의 목표는 이 top-level list route를 추가하는 것이다. | target implemented in branch | `src/app/[locale]/webinars/page.tsx`, `src/features/content/config.ts` |
 | Demo webinars detail | `/webinars/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/webinars/[id]/[[...rest]]/page.tsx` |
 | Documentation family | separate non-legacy list/detail route 필요 | current-main/stage에서는 legacy `/features/documentation/**`만 확인됨 | not implemented | `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
 | Blog detail | `/blog/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/blog/[id]/[[...rest]]/page.tsx` |
-| White paper detail | `/white-paper/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/white-paper/[id]/[[...rest]]/page.tsx` |
+| White paper detail | `/white-papers/:id/:slug` | 구현됨 | aligned | `src/app/[locale]/white-papers/[id]/[[...rest]]/page.tsx` |
 | News | `/company/news`, `/company/news/:slug` | 구현됨 | aligned | `src/app/[locale]/company/news/page.tsx`, `src/app/[locale]/company/news/[slug]/page.tsx` |
 
 ### Observations
 
-1. latest main 기준으로 demo / blog / white-paper detail canonical route는 이미 별도 public URI를 가집니다.
-2. 반면 Demo list와 Documentation family는 아직 legacy `/features/**` surface에 머물러 있습니다.
-3. 따라서 canonical naming 문서 관점에서도 `/features/demo`, `/features/documentation`는 현행 구현 설명용 legacy reference이지, 완료된 canonical route가 아닙니다.
-4. 앞으로 route work를 할 때는 detail canonical route와 list canonical route를 분리해서 추적해야 합니다.
+1. latest main 기준으로 demo / blog / white-papers detail canonical route는 이미 별도 public URI를 가집니다.
+2. Demo webinars family는 detail route(`/webinars/:id/:slug`)는 있었지만 dedicated list route(`/webinars`)는 없었습니다.
+3. 반면 Demo list hub와 Documentation family는 아직 legacy `/features/**` surface에 머물러 있습니다.
+4. 따라서 canonical naming 문서 관점에서도 `/features/demo`, `/features/documentation`는 현행 구현 설명용 legacy reference이지, 완료된 canonical route가 아닙니다.
+5. 앞으로 route work를 할 때는 detail canonical route와 list canonical route를 분리해서 추적해야 합니다.
 
 ### Migration implication
 
 이 표 기준 후속 우선순위는 다음과 같습니다.
 
-1. Demo dedicated list route(`/demo` 또는 category list family) 정의 및 구현
+1. Demo hub(`/demo`) dedicated list route 정의 및 구현
 2. Documentation dedicated public route family 정의 및 구현
 3. legacy `/features/**` 진입 경로의 redirect / transitional policy 명확화
 4. sitemap, navigation, metadata canonical 값이 위 canonical naming과 일치하도록 지속 정리
