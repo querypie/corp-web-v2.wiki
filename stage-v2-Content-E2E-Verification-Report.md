@@ -105,8 +105,7 @@ public 콘텐츠가 현재 어떤 URI로 노출되고 있고,
 ### 추가 관찰
 - `Home`과 `/company/about-us`는 route는 정상 동작하지만 H1 부재로 `조건부 통과`로 기록했습니다.
 - `Home`은 hero 하단 마케팅 카피 일부가 반복적으로 보이는 정황이 있어 content/layout follow-up 후보입니다.
-- `white-papers` canonical route는 정상 동작하지만, legacy singular `white-paper`는 redirect 없이 404입니다.
-- `sitemap.xml`은 demo detail canonical public route를 반영하고 있지만, documentation family와 demo list는 여전히 legacy `/features/**` 중심으로 노출됩니다.
+- `sitemap.xml`은 demo detail canonical public route를 반영하고 있지만, documentation family와 demo list는 아직 separate public URI 기준으로 정리되지 않았습니다.
 
 ## 유형별 검증 결과
 
@@ -124,9 +123,9 @@ public 콘텐츠가 현재 어떤 URI로 노출되고 있고,
 | White Papers detail | `/white-papers/1/personal-data-identification-analysis-ai` | 통과 | plural canonical route 정상 노출. title/H1/작성자/본문 정상. |
 | Legal detail (KO) | `/ko/privacy-policy/26-01-15` | 통과 | 한국어 본문과 버전 selector 정상 노출. |
 | Community License | `/community-license` | 통과 | H1, 입력 필드, CTA 정상 노출. |
-| Documentation list | `/features/documentation` | 실패 | legacy route로는 열리지만 separate non-legacy public URI가 없음. |
-| Documentation detail | `/features/documentation/querypie-install-guide` | 실패 | legacy detail은 열리지만 `/documentation/...` 계열 public URI가 없음. |
-| Demo list | `/features/demo` | 실패 | legacy list는 열리지만 `/demo` list public URI는 404. |
+| Documentation list | `/features/documentation` | 실패 | 별도 public `/documentation` list URI가 아직 없음. |
+| Documentation detail | `/features/documentation/querypie-install-guide` | 실패 | `/documentation/...` 계열 public detail URI가 아직 없음. |
+| Demo list | `/features/demo` | 실패 | 별도 public `/demo` list URI가 아직 없음. |
 
 ## separate public URI 관점에서 아직 미구현인 항목
 
@@ -135,21 +134,6 @@ public 콘텐츠가 현재 어떤 URI로 노출되고 있고,
 | Documentation list | `/features/documentation` | 없음 확인 | 미구현 | `/documentation`는 404. sitemap도 documentation list를 `/features/documentation`로만 노출. |
 | Documentation detail | `/features/documentation/querypie-install-guide` | 없음 확인 | 미구현 | `/documentation/querypie-install-guide`, `/querypie-install-guide` 모두 404. |
 | Demo list | `/features/demo` | 없음 확인 | 미구현 | `/demo`는 404. list family는 아직 legacy `/features/demo`에 머물러 있음. |
-
-## legacy / canonical 경로 확인
-
-| 경로 | 관찰 결과 | 해석 |
-| --- | --- | --- |
-| `/white-papers/1/personal-data-identification-analysis-ai` | 정상 렌더링 | 현재 white paper canonical detail route는 plural `white-papers` 기준으로 live 상태 |
-| `/white-paper/1/personal-data-identification-analysis-ai` | 404 | singular legacy alias 또는 redirect continuity가 없음 |
-| `/demo/acp/1/integrating-querypie-with-redash` | 정상 렌더링 | ACP demo canonical detail route live |
-| `/demo/aip/1/google-oauth-demo` | 정상 렌더링 | AIP demo canonical detail route live |
-| `/demo/use-cases/1/allganize-changsu-lee` | 정상 렌더링 | Use Cases demo canonical detail route live |
-| `/webinars/17/findy-querypie-mcp-webinar` | 정상 렌더링 | Webinars canonical detail route live |
-| `/features/documentation/querypie-install-guide` | 정상 렌더링 | 여전히 legacy 문서 detail route가 실제 public surface 역할 수행 중 |
-| `/documentation/querypie-install-guide` | 404 | non-legacy documentation detail route는 아직 미구현 |
-| `/features/demo` | 정상 렌더링 | legacy demo list route는 존재 |
-| `/demo` | 404 | non-legacy demo list route는 아직 미구현 |
 
 ## sitemap 기준 관찰
 
@@ -201,12 +185,9 @@ separate public URI 관점에서는 아직 미구현입니다.
 
 ### 5. White Paper canonical 기준은 이제 plural `white-papers`다
 
-이전 문서 기준의 singular `white-paper`는 최신 stage 기준 canonical route가 아닙니다.
-실제 live 경로는 plural `white-papers`이며,
-legacy singular `white-paper`는 redirect되지 않고 404를 반환했습니다.
-
-즉, white paper family를 문서화하거나 smoke test checklist를 만들 때는
-이제 반드시 plural `/white-papers/:id/:slug`를 canonical 기준으로 사용해야 합니다.
+이번 검증에서 white paper detail의 정상 public 경로는 plural `/white-papers/:id/:slug` 기준으로 확인했습니다.
+따라서 white paper family를 문서화하거나 smoke test checklist를 만들 때는
+plural `/white-papers/:id/:slug`를 canonical 기준으로 사용해야 합니다.
 
 ### 6. Home / About Us는 route는 정상이나 품질 follow-up이 남아 있다
 
@@ -243,7 +224,6 @@ SEO/semantic structure 및 공개 품질 측면에서 별도 확인 가치가 �
 - `https://stage-v2.querypie.com/querypie-install-guide`
 - `https://stage-v2.querypie.com/features/demo`
 - `https://stage-v2.querypie.com/demo`
-- `https://stage-v2.querypie.com/white-paper/1/personal-data-identification-analysis-ai`
 - `https://stage-v2.querypie.com/sitemap.xml`
 
 ## 우선순위별 후속 조치 제안
@@ -251,17 +231,16 @@ SEO/semantic structure 및 공개 품질 측면에서 별도 확인 가치가 �
 ### P0
 1. Documentation family의 non-legacy public list/detail URI를 설계하고 실제 노출할 것
 2. Demo list family의 non-legacy public list URI를 제공할 것
-3. smoke test / wiki / route inventory 전반에서 white paper canonical 표기를 singular가 아니라 plural `white-papers`로 정리할 것
+3. smoke test / wiki / route inventory 전반에서 white paper canonical 표기를 plural `white-papers` 기준으로 정리할 것
 
 ### P1
-1. `white-paper` legacy singular path continuity가 필요하다면 `white-papers`로 redirect 또는 alias 정책을 추가 검토할 것
-2. Home / About Us의 H1 부재를 semantic/SEO 관점에서 정리할 것
-3. Home의 반복 카피가 실제 의도인지 콘텐츠/레이아웃 관점에서 재검토할 것
+1. Home / About Us의 H1 부재를 semantic/SEO 관점에서 정리할 것
+2. Home의 반복 카피가 실제 의도인지 콘텐츠/레이아웃 관점에서 재검토할 것
 
 ### P2
 1. Demo list가 새 public URI를 갖게 되면 homepage / sitemap / internal link 일관성을 재검증할 것
 2. Documentation family가 새 public URI를 갖게 되면 list/detail/metadata를 다시 E2E 검증할 것
-3. legacy `/features/**` 경로 유지 정책은 별도 redirect/cutover 문서에서 정리할 것
+3. 새 canonical public URI가 추가되면 해당 family의 stage 노출 범위를 다시 샘플 검증할 것
 
 ## 결론
 
@@ -285,7 +264,7 @@ SEO/semantic structure 및 공개 품질 측면에서 별도 확인 가치가 �
 
 이번 재검증에서 특히 중요한 변화는 두 가지입니다.
 - `Solutions`는 이제 실제 stage에서 구현 완료로 볼 수 있습니다.
-- `White Paper` canonical 기준은 singular가 아니라 plural `white-papers`입니다.
+- `White Paper` canonical 검증 기준은 plural `white-papers`입니다.
 
 반면 Documentation family와 Demo list는 아직도 legacy surface에 머물러 있으므로,
 latest main 기준 stage readiness를 말할 때는 이 둘을 완료로 계산하면 안 됩니다.
