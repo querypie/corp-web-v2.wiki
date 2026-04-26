@@ -26,8 +26,8 @@ latest `main` 기준으로 canonical Solutions route, content, navigation 연결
 | Canonical public route | 구현됨 | `src/app/[locale]/solutions/[[...slug]]/page.tsx` 존재 |
 | Canonical route registry | 구현됨 | `src/features/solutions/routes.ts`에 11개 entry 등록 |
 | Solutions navigation/footer link | 구현됨 | `src/constants/navigation.ts`가 `getSolutionHref()` 사용 |
-| Locale content | 구현됨 | `src/content/solutions/**` 아래 11개 slug × 3 locale의 `content.mdx` 존재 |
-| Locale metadata | 구현됨 | `src/content/solutions/**` 아래 11개 slug × 3 locale의 `meta.json` 존재 |
+| Locale content | 구현됨 | `src/content/solutions/<slug>/<locale>/content.mdx` 구조로 11개 canonical slug 전체가 존재 |
+| Locale metadata | 구현됨 | `src/content/solutions/<slug>/<locale>/meta.json` 구조로 11개 canonical slug 전체가 존재 |
 | Route-aligned assets | 구현됨 | `public/solutions/aip/**`, `public/solutions/acp/**` 존재 |
 
 ## 구현 범위
