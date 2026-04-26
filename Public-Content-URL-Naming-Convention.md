@@ -5,27 +5,42 @@
 ## Source of truth
 
 - Repo: `querypie/corp-web-v2`
-- Latest inspected main SHA: `9c65eafc5a4cdbfdb865e3cf4c1b7cfee46c692f`
+- Latest inspected main SHA: `5525157373153dfde64c65cd382d1b3bdaab2644`
 
 ## Rule
 
 - legacy `/features/**` list route는 canonical naming 및 구현 현황 판단에서 제외한다.
+- 특히 아래 두 파일은 legacy-only 경로로 간주하며, 마이그레이션 대상이나 구현 완료 결과로 세지 않는다.
+  - `src/app/[locale]/features/demo/page.tsx`
+  - `src/app/[locale]/features/documentation/page.tsx`
 - list와 detail은 같은 prefix를 사용한다.
+- 구현 여부는 latest `main`에 dedicated canonical public route가 실제로 존재하는지로만 판단한다.
 
 ## Final status on latest main
 
-| Family | Canonical list | Canonical detail | Implemented on latest main? | Reason |
-| --- | --- | --- | --- | --- |
-| Blog | `/blog` | `/blog/:id/:slug` | Yes | industry convention상 `/blog`가 가장 자연스럽고, list/detail pair도 이미 구현되어 있다. |
-| White Papers | `/white-papers` | `/white-papers/:id/:slug` | Yes | collection 의미가 강해 plural이 자연스럽고, list/detail pair도 이미 구현되어 있다. |
-| Demo use cases | `/demo/use-cases` | `/demo/use-cases/:id/:slug` | No | collection section이라 plural을 쓰며, `/demo/use-case`는 쓰지 않는다. 하지만 latest main에는 dedicated public route가 아직 없다. |
-| Demo webinars | `/webinars` | `/webinars/:id/:slug` | Partial | archive/collection 성격이라 plural이 자연스럽다. detail route는 있으나 dedicated list route는 아직 없다. |
-| Demo ACP | `/demo/acp` | `/demo/acp/:id/:slug` | No | product abbreviation이므로 짧은 fixed segment를 유지한다. 하지만 latest main에는 dedicated public route가 아직 없다. |
-| Demo AIP | `/demo/aip` | `/demo/aip/:id/:slug` | No | product abbreviation이므로 짧은 fixed segment를 유지한다. 하지만 latest main에는 dedicated public route가 아직 없다. |
-| News | `/company/news` | `/company/news/:slug` | Yes | current site structure상 company IA 하위 section으로 두는 것이 맞고, list/detail pair도 이미 구현되어 있다. |
+| Family | Canonical list | Canonical detail | Current latest-main route files | Status on latest main | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Blog | `/blog` | `/blog/:id/:slug` | `src/app/[locale]/blog/page.tsx`<br>`src/app/[locale]/blog/[id]/[[...rest]]/page.tsx` | Yes | list/detail pair가 canonical prefix로 구현되어 있다. |
+| White Papers | `/white-papers` | `/white-papers/:id/:slug` | `src/app/[locale]/white-papers/page.tsx`<br>`src/app/[locale]/white-papers/[id]/[[...rest]]/page.tsx` | Yes | list/detail pair가 canonical prefix로 구현되어 있다. |
+| Demo use cases | `/demo/use-cases` | `/demo/use-cases/:id/:slug` | `src/app/[locale]/demo/use-cases/[id]/[[...rest]]/page.tsx` | Partial | canonical detail route는 있으나 `src/app/[locale]/demo/use-cases/page.tsx`는 아직 없다. |
+| Demo webinars | `/webinars` | `/webinars/:id/:slug` | `src/app/[locale]/webinars/page.tsx`<br>`src/app/[locale]/webinars/[id]/[[...rest]]/page.tsx` | Yes | list/detail pair가 canonical prefix로 구현되어 있다. |
+| Demo ACP | `/demo/acp` | `/demo/acp/:id/:slug` | `src/app/[locale]/demo/acp/[id]/[[...rest]]/page.tsx` | Partial | canonical detail route는 있으나 `src/app/[locale]/demo/acp/page.tsx`는 아직 없다. |
+| Demo AIP | `/demo/aip` | `/demo/aip/:id/:slug` | `src/app/[locale]/demo/aip/[id]/[[...rest]]/page.tsx` | Partial | canonical detail route는 있으나 `src/app/[locale]/demo/aip/page.tsx`는 아직 없다. |
+| News | `/company/news` | `/company/news/:slug` | `src/app/[locale]/company/news/page.tsx`<br>`src/app/[locale]/company/news/[slug]/page.tsx` | Yes | current IA 기준 canonical list/detail pair가 구현되어 있다. |
+
+## Latest-main route facts used for this page
+
+- Demo MDX detail path builder: `src/features/demo/catalog.ts`
+  - webinars → `/webinars/${entry.id}/${entry.slug}`
+  - use-cases → `/demo/use-cases/${entry.id}/${entry.slug}`
+  - acp/aip → `/demo/${entry.segment}/${entry.id}/${entry.slug}`
+- Managed content public route builder는 여전히 legacy CMS 경로를 반환한다.
+  - `src/features/content/data.ts`
+  - `getPublicListHref("demo")` → `/features/demo`
+  - `getPublicListHref("documentation")` → `/features/documentation`
+- 그러나 이 문서에서는 위 legacy list route들을 canonical naming 또는 migration completion 근거로 사용하지 않는다.
 
 ## Notes
 
 - `/blogs`, `/white-paper`, `/demo/use-case`, `/demo/webinar`, `/news`는 canonical path로 사용하지 않는다.
-- 구현 여부는 latest `main`에 dedicated canonical public route가 실제로 존재하는지로만 판단한다.
-- legacy `/features/**` 경로는 이 표의 구현 여부 판단에서 제외한다.
+- `/features/demo`와 `/features/documentation`은 여전히 latest `main`에 존재하지만, 이 문서에서는 legacy-only 경로로 취급하여 구현 현황 판단에서 제외한다.
