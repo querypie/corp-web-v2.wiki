@@ -111,21 +111,21 @@ public 콘텐츠가 현재 어떤 URI로 노출되고 있고,
 
 | 유형 | 샘플 URL | 결과 | 관찰 내용 |
 | --- | --- | --- | --- |
-| Home | `/` | 조건부 통과 | 메인 콘텐츠는 정상 노출되고 404 아님. 다만 H1이 없고, 일부 마케팅 카피가 반복 노출되는 정황이 있음. |
-| Company static | `/company/about-us` | 조건부 통과 | About Us 본문과 섹션은 정상 노출. 다만 H1이 없고 주요 heading이 H2부터 시작함. |
-| Solutions | `/solutions/aip` | 통과 | title/H1/본문 정상. non-legacy public route로 live 확인. |
-| Solutions nested | `/solutions/acp/database-access-controller` | 통과 | title/H1/본문/영상 embed 정상. nested static route live 확인. |
-| Demo detail - ACP | `/demo/acp/1/integrating-querypie-with-redash` | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
-| Demo detail - AIP | `/demo/aip/1/google-oauth-demo` | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
-| Demo detail - Use Cases | `/demo/use-cases/1/allganize-changsu-lee` | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
-| Demo detail - Webinars | `/webinars/17/findy-querypie-mcp-webinar` | 통과 | canonical public route 정상 노출. title/H1/본문 정상. |
-| Blog detail | `/blog/1/agentless-philosophy` | 통과 | title/H1/작성자/본문 정상 노출. |
-| White Papers detail | `/white-papers/1/personal-data-identification-analysis-ai` | 통과 | plural canonical route 정상 노출. title/H1/작성자/본문 정상. |
-| Legal detail (KO) | `/ko/privacy-policy/26-01-15` | 통과 | 한국어 본문과 버전 selector 정상 노출. |
-| Community License | `/community-license` | 통과 | H1, 입력 필드, CTA 정상 노출. |
-| Documentation list | `/features/documentation` | 실패 | 별도 public `/documentation` list URI가 아직 없음. |
-| Documentation detail | `/features/documentation/querypie-install-guide` | 실패 | `/documentation/...` 계열 public detail URI가 아직 없음. |
-| Demo list | `/features/demo` | 실패 | 별도 public `/demo` list URI가 아직 없음. |
+| Home | [/](https://stage-v2.querypie.com/) | 조건부 통과 | 메인 콘텐츠는 정상 노출되고 404 아님. 다만 H1이 없고, 일부 마케팅 카피가 반복 노출되는 정황이 있음. |
+| Company static | [/company/about-us](https://stage-v2.querypie.com/company/about-us) | 조건부 통과 | About Us 본문과 섹션은 정상 노출. 다만 H1이 없고 주요 heading이 H2부터 시작함. |
+| Solutions | [/solutions/aip](https://stage-v2.querypie.com/solutions/aip) | 통과 | title/H1/본문 정상. non-legacy public route로 live 확인. |
+| Solutions nested | [/solutions/acp/database-access-controller](https://stage-v2.querypie.com/solutions/acp/database-access-controller) | 통과 | title/H1/본문/영상 embed 정상. nested static route live 확인. |
+| Demo detail - ACP | [/demo/acp/1/integrating-querypie-with-redash](https://stage-v2.querypie.com/demo/acp/1/integrating-querypie-with-redash) | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
+| Demo detail - AIP | [/demo/aip/1/google-oauth-demo](https://stage-v2.querypie.com/demo/aip/1/google-oauth-demo) | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
+| Demo detail - Use Cases | [/demo/use-cases/1/allganize-changsu-lee](https://stage-v2.querypie.com/demo/use-cases/1/allganize-changsu-lee) | 통과 | canonical short route 정상 노출. title/H1/본문 정상. |
+| Demo detail - Webinars | [/webinars/17/findy-querypie-mcp-webinar](https://stage-v2.querypie.com/webinars/17/findy-querypie-mcp-webinar) | 통과 | canonical public route 정상 노출. title/H1/본문 정상. |
+| Blog detail | [/blog/1/agentless-philosophy](https://stage-v2.querypie.com/blog/1/agentless-philosophy) | 통과 | title/H1/작성자/본문 정상 노출. |
+| White Papers detail | [/white-papers/1/personal-data-identification-analysis-ai](https://stage-v2.querypie.com/white-papers/1/personal-data-identification-analysis-ai) | 통과 | plural canonical route 정상 노출. title/H1/작성자/본문 정상. |
+| Legal detail (KO) | [/ko/privacy-policy/26-01-15](https://stage-v2.querypie.com/ko/privacy-policy/26-01-15) | 통과 | 한국어 본문과 버전 selector 정상 노출. |
+| Community License | [/community-license](https://stage-v2.querypie.com/community-license) | 통과 | H1, 입력 필드, CTA 정상 노출. |
+| Documentation list | [/features/documentation](https://stage-v2.querypie.com/features/documentation) | 실패 | 별도 public `/documentation` list URI가 아직 없음. |
+| Documentation detail | [/features/documentation/querypie-install-guide](https://stage-v2.querypie.com/features/documentation/querypie-install-guide) | 실패 | `/documentation/...` 계열 public detail URI가 아직 없음. |
+| Demo list | [/features/demo](https://stage-v2.querypie.com/features/demo) | 실패 | 별도 public `/demo` list URI가 아직 없음. |
 
 ## separate public URI 관점에서 아직 미구현인 항목
 
