@@ -3,7 +3,7 @@
 최종 업데이트: 2026-04-26
 
 기준으로 사용한 커밋:
-- `querypie/corp-web-v2` `origin/main`: `51ad0a6656b675202ea09e20e5cb58bbb4f2f792` (`51ad0a6` `feat: Solutions canonical 페이지 및 콘텐츠 이관 (#42)`)
+- `querypie/corp-web-v2` `origin/main`: `da4497e9d5fb27031985794d88458636dbe0eb0f` (`da4497e` `feat: 남은 demo 콘텐츠를 MDX canonical route로 이관 (#41)`)
 - `querypie/corp-web-app` `main`: `c1355a5df5c4c68431a1d5a7507382f33fa6ba08`
 - `querypie/corp-web-contents` `main`: `0ecd28031bd13c0ad5f334ad512a51b758e4808b`
 
@@ -11,35 +11,36 @@
 - [[querypie-com-Migration-Inventory-and-Execution-Plan]]
 - [[querypie-com-Content-Migration-Comparison-Table]]
 - [[404-Prevention-Redirect-Rules]]
+- [[Permalink-and-Redirect-Exact-Mapping-Plan]]
 
 ## 이번 재작성의 핵심
 
-이 문서는 더 이상 “Solutions를 어떻게 만들 것인가”만 다루는 사전 계획 문서가 아닙니다.
-latest `origin/main`에는 Solutions canonical 페이지와 콘텐츠 이관이 이미 merge되어 있으므로, 이제는 다음 두 가지를 함께 기록하는 상태 문서로 보는 편이 정확합니다.
+이 문서는 더 이상 “Solutions를 어떻게 새로 만들 것인가”를 설명하는 사전 계획 문서가 아닙니다.
+latest `origin/main` 기준으로 Solutions canonical route와 file-based content migration은 이미 main에 반영되어 있습니다.
 
-1. latest main에 실제로 반영된 Solutions migration 결과
-2. 아직 남아 있는 후속 검증 및 cutover 관련 과제
+따라서 현재 이 문서의 목적은 두 가지입니다.
+1. latest main에 실제 반영된 Solutions migration 결과를 기준선으로 정리
+2. 아직 남아 있는 cutover 관점 후속 과제를 정리
 
 가장 중요한 결론부터 적으면:
-- Solutions는 더 이상 `corp-web-v2`의 “미구현 최대 parity gap”이 아닙니다.
-- canonical `solutions/*` public route family가 latest main에 실제로 존재합니다.
-- navigation/footer의 placeholder 링크도 canonical Solutions 경로로 교체되었습니다.
-- 남은 일은 “Solutions를 새로 만드는 것”보다 “이미 반영된 Solutions를 whole-site replacement 관점에서 검증하고 주변 연속성을 닫는 것”에 가깝습니다.
+- Solutions는 더 이상 `corp-web-v2`의 최대 미구현 parity gap이 아닙니다.
+- canonical `solutions/*` public route family가 latest main에 실제 존재합니다.
+- navigation/footer의 placeholder 링크도 canonical Solutions 경로로 교체되어 있습니다.
+- 남은 일은 “Solutions를 구현하는 것”보다 “이미 반영된 Solutions를 replacement 기준으로 검증하고 continuity를 닫는 것”에 가깝습니다.
 
 ## latest main에서 확인된 현재 상태
 
 latest `origin/main` 기준으로 확인되는 사실:
 - `src/app/[locale]/solutions/[[...slug]]/page.tsx`가 존재합니다.
 - `src/features/solutions/routes.ts`에 legacy canonical scope `11`개가 모두 등록되어 있습니다.
-- `src/constants/navigation.ts`는 더 이상 `aip-not-found` / `acp-not-found` / `fdes-not-found`를 사용하지 않고 `getSolutionHref()`로 Solutions 링크를 생성합니다.
-- `src/content/solutions/**` 아래에 Solutions 본문/메타 데이터가 파일 기반으로 들어와 있습니다.
-- `public/solutions/**` 아래에 route-aligned 자산이 반영되어 있습니다.
-- `src/features/solutions/*.test.ts*` 및 `src/constants/navigation.test.ts`에서 canonical route, locale href, fallback 동작을 검증합니다.
+- `src/constants/navigation.ts`는 `getSolutionHref()`를 사용해 GNB/footer Solutions 링크를 생성합니다.
+- `src/content/solutions/**` 아래에 locale별 `content.mdx` / `meta.json` 세트가 존재합니다.
+- `public/solutions/**` 아래에 route-aligned 자산이 존재합니다.
 
-즉, 이전 문서에서 적었던 다음 진술은 더 이상 맞지 않습니다.
-- “실제 `solutions/*` public route는 없다”
+즉, 예전 계획 문서의 다음 진술은 latest main 기준으로 더 이상 맞지 않습니다.
+- “실제 `solutions/*` public route는 아직 없다”
 - “navigation이 여전히 placeholder route를 사용한다”
-- “comparison table 기준 Solutions 11개 row 모두 0 대응 상태다”
+- “Solutions는 comparison table 기준 0 대응 상태다”
 
 ## 반영된 canonical scope
 
@@ -57,15 +58,12 @@ latest main의 canonical Solutions scope는 legacy public 기준 `11`개입니�
 - `/solutions/acp/web-access-controller`
 - `/solutions/acp/integrations`
 
-`src/features/solutions/routes.test.ts`에서도 이 `11`개 canonical entry 유지가 직접 테스트됩니다.
-
 ## 구현 방식 요약
 
-latest main의 Solutions migration은 “정적 페이지 family를 만들자”라는 초기 계획과는 조금 다른 형태로 마감되었습니다.
-실제 구현은 다음 조합입니다.
+latest main의 Solutions migration은 “전부 bespoke static page로 개별 구현”보다,
+하나의 canonical route 계층 위에 file-based MDX content를 올리는 방식으로 정리되어 있습니다.
 
-### 1. 하나의 canonical route entrypoint
-
+### 1. canonical route entrypoint
 - `src/app/[locale]/solutions/[[...slug]]/page.tsx`
 
 역할:
@@ -76,7 +74,6 @@ latest main의 Solutions migration은 “정적 페이지 family를 만들자”
 - solution 전용 MDX component layer로 렌더링
 
 ### 2. canonical route registry
-
 - `src/features/solutions/routes.ts`
 
 역할:
@@ -84,10 +81,7 @@ latest main의 Solutions migration은 “정적 페이지 family를 만들자”
 - slug lookup
 - locale-aware href 생성
 
-이 registry를 기준으로 navigation/footer 링크도 canonical Solutions 경로를 사용합니다.
-
 ### 3. 파일 기반 콘텐츠 로더
-
 - `src/features/solutions/loader.ts`
 
 역할:
@@ -100,39 +94,40 @@ latest main의 Solutions migration은 “정적 페이지 family를 만들자”
 - `ENOENT`가 아닌 파일 시스템 오류는 그대로 throw
 
 ### 4. solution 전용 MDX component layer
-
 - `src/features/solutions/mdxComponents.tsx`
 
 역할:
-- legacy Solutions MDX에서 쓰던 전용 블록을 `corp-web-v2` 렌더링 계층에 맞게 연결
+- legacy Solutions MDX 블록을 `corp-web-v2` 렌더링 계층에 연결
 - locale-aware internal link 처리
-- integrations/category UI 등 Solutions 전용 렌더링 흡수
+- integrations / category 성격 UI 흡수
 
 ### 5. route-aligned assets
-
-- `public/solutions/acp/**`
 - `public/solutions/aip/**`
+- `public/solutions/acp/**`
 
-이전 계획 문서에서 필요하다고 적었던 “route-aligned public asset” 방향도 실제 파일 구조로 반영되었습니다.
-
-## 콘텐츠/locale 상태
+## 콘텐츠 / locale 상태
 
 latest main에서 확인한 결과:
 - Solutions slug 수: `11`
-- 각 slug마다 `en/ko/ja`의 `content.mdx + meta.json` 세트가 모두 존재합니다.
-- 즉, 총 `33`개 locale content/meta 세트가 완비되어 있습니다.
-- 이전에 legacy에서 관찰되던 locale gap(`acp/ko`, `aip/integrations/ko`)은 현재 main의 migrated content 기준으로는 더 이상 gap으로 남아 있지 않습니다.
+- 각 slug마다 `en / ko / ja`의 `content.mdx + meta.json` 세트가 존재합니다.
+- 총 `33`개 locale content 세트와 `33`개 meta 세트가 존재합니다.
 
-따라서 Solutions family에 한정하면, 현재 문서에서 fallback은 “실제 빈 locale을 메우기 위한 필수 보정책”이라기보다 “안전한 loader 동작을 보장하는 방어 로직”에 가깝습니다.
+즉, Solutions family는 latest main 기준으로
+- canonical route
+- locale content
+- metadata
+- 자산 경로
+가 모두 한 번에 갖춰진 상태입니다.
+
+이 때문에 loader fallback은 현재 “실제 locale gap을 메우는 임시 대책”이라기보다,
+예외 상황에서 안정적으로 동작하게 만드는 방어 로직에 가깝습니다.
 
 ## navigation / IA 측면에서 달라진 점
 
-이전 문서에서 Solutions는 top-tier IA blocker였습니다.
-하지만 latest main에서는 다음이 달라졌습니다.
-
+latest main에서는 다음이 확인됩니다.
 - GNB Solutions submenu가 canonical Solutions 페이지로 연결됩니다.
 - Footer Solutions 링크도 canonical Solutions 페이지로 연결됩니다.
-- placeholder `*-not-found` 경유 구조는 current navigation source 기준으로 제거되었습니다.
+- placeholder `*-not-found`를 canonical target처럼 쓰는 구조는 current navigation source 기준 제거되었습니다.
 
 이 의미는 큽니다.
 - 이제 Solutions는 “없던 IA”가 아니라 “실제 public surface가 있는 family”입니다.
@@ -151,33 +146,31 @@ latest main에서 확인한 결과:
 - route-aligned assets가 `public/solutions/**`로 정리되었습니다.
 
 3. navigation placeholder 제거
-- GNB/footer가 canonical Solutions 링크를 사용합니다.
+- GNB / footer가 canonical Solutions 링크를 사용합니다.
 
-4. 테스트 골격 반영
-- route registry
-- loader fallback
-- navigation href
-- MDX component 일부 동작
-를 자동 테스트로 확인합니다.
+4. Solutions family의 main-branch 기준 구현 blocker 해소
+- 현재 남은 일은 “페이지를 만들기”보다 “만들어진 페이지를 cutover 기준으로 검증하기”입니다.
 
 ### 아직 남아 있는 것
 
 1. legacy alias / redirect continuity
-- 이번 main 반영은 canonical Solutions 페이지 자체를 복원한 작업입니다.
-- legacy `product/*`, `platform/*`, `security/*` 계열 alias까지 한 번에 닫는 작업은 아닙니다.
-- 이 부분은 별도 redirect/audit 문서와 함께 계속 정리해야 합니다.
+- canonical Solutions 페이지가 main에 있다고 해서, legacy `product/*`, `platform/*`, `security/*` 계열 alias까지 모두 정리된 것은 아닙니다.
+- 이 부분은 redirect 계획 문서와 함께 계속 다뤄야 합니다.
 
-2. live stage / public E2E 검증
+2. stage / public E2E 검증
 - latest main 코드상 route와 콘텐츠는 존재합니다.
 - 하지만 실제 stage 동작, locale 전환, asset 로드, CTA 동작, 브라우저 렌더링 검증은 별도로 남아 있습니다.
 
-3. search / cutover blocker 해소와의 연결
-- Solutions 자체는 큰 진전이 있었지만, whole-site replacement 기준 남은 핵심 blocker가 모두 해소된 것은 아닙니다.
-- 특히 `/search` 부재와 exact redirect matrix 부재는 여전히 별도 축입니다.
+3. metadata / internal-link / canonical 확인
+- canonical/alternate 출력
+- locale 간 연결
+- 본문 내부 링크
+- image / animation 자산 경로
+를 실제 브라우저 기준으로 확인할 필요가 있습니다.
 
-4. wiki inventory 동기화
-- 일부 비교표/계획 문서는 아직 Solutions 미구현 시점의 서술을 남기고 있습니다.
-- 이 문서 재작성의 목적 중 하나도 그 stale 해석을 정리하는 것입니다.
+4. replacement-wide blocker와의 연결
+- Solutions 자체는 큰 진전이 있었지만,
+  `/search` 부재와 exact redirect matrix 부재는 여전히 별도 축입니다.
 
 ## 권장 후속 작업
 
@@ -195,22 +188,20 @@ latest main에서 확인한 결과:
 
 2. Solutions 관련 redirect exact mapping 정리
 - legacy alias 중 실제 유입이 있는 경로를 canonical Solutions target으로 매핑
-- `plans?acp` 같은 임시 fallback이 남아 있는지 함께 재점검
+- `plans?acp` 같은 임시 fallback 성격이 남아 있는지 함께 재점검
 
-3. wiki comparison/inventory 문서 sync
-- `querypie-com-Content-Migration-Comparison-Table`
-- `querypie-com-Migration-Inventory-and-Execution-Plan`
-의 Solutions 상태를 latest main 기준으로 맞춤
+3. metadata / internal-link continuity 검증
+- canonical / alternate가 의도대로 출력되는지 확인
+- 내부 cross-link 중 여전히 legacy path나 placeholder를 참조하는 곳이 없는지 확인
 
 ### P1
 
-1. metadata / sitemap / internal-link continuity 점검
-- canonical/alternate가 의도대로 출력되는지 확인
-- 내부 cross-link 중 여전히 placeholder나 구경로를 참조하는 곳이 없는지 확인
-
-2. visual / content QA
+1. visual / content QA
 - MDX로 이관된 Solutions가 실제 stakeholder-facing 품질 기준을 충족하는지 검토
-- locale별 표현 차이, 이미지 품질, animation/asset 경로 확인
+- locale별 copy, 이미지 품질, animation/asset 경로 확인
+
+2. split wiki 문서 sync
+- hub 문서와 row-level 문서에서 Solutions를 더 이상 미구현 영역으로 설명하지 않도록 정렬
 
 ## whole-site replacement 관점에서의 의미
 
@@ -220,7 +211,7 @@ latest main 이후에는 성격이 바뀌었습니다.
 이제 Solutions는:
 - 구현 미완 blocker라기보다
 - main에 merge된 parity 결과를 검증하고
-- redirect/SEO/운영 연속성으로 연결해야 하는 family입니다.
+- redirect / SEO / 운영 연속성으로 연결해야 하는 family입니다.
 
 즉, Solutions 관련 우선순위는
 - “새 페이지를 만들어라”에서
@@ -235,7 +226,7 @@ latest `origin/main` 기준으로 Solutions migration의 1차 구현 목표는 �
 - navigation/footer placeholder 제거
 - legacy scope `11`개 페이지 이관
 - locale별 content/meta 세트 완비
-- route/loader/navigation 테스트 반영
+- route-aligned asset 정리
 
 따라서 이 문서의 최신 결론은 다음 한 줄로 정리할 수 있습니다.
 
