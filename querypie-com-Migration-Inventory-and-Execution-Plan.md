@@ -1,527 +1,401 @@
-# querypie.com 이관 inventory 및 실행 계획
+# querypie.com 통합 이관 계획
 
-최종 업데이트: 2026-04-25
+최종 업데이트: 2026-04-26
+
+이 문서는 기존 아래 3개 문서의 역할을 하나로 통합한 기준 문서입니다.
+- `querypie-com-Migration-Inventory-and-Execution-Plan`
+- `querypie-com-Full-Migration-Scope-and-Priorities`
+- `corp-web-v2-Replacement-Readiness-Audit`
 
 기준으로 사용한 커밋:
-- `querypie/corp-web-v2` `origin/main`: `ce3007a72dab1e259cd8d6d62f1a7178506aac29`
+- `querypie/corp-web-v2` `origin/main`: `e634bcfa51d10468bfd31b886d09ec16e264a372`
 - `querypie/corp-web-app` `main`: `c1355a5df5c4c68431a1d5a7507382f33fa6ba08`
 - `querypie/corp-web-contents` `main`: `0ecd28031bd13c0ad5f334ad512a51b758e4808b`
 
-운영 근거:
-- Google Search Console 상위 landing page (90일)
-- legacy production `www.querypie.com`의 Vercel Runtime Log 404 샘플 (최근 24시간)
+함께 참고한 비교 문서:
+- [[querypie-com-Content-Migration-Comparison-Table]]
+- [[querypie-com-Demo-Content-Migration-Comparison-Table]]
+- [[querypie-com-Blog-Content-Migration-Comparison-Table]]
+- [[querypie-com-White-Paper-Content-Migration-Comparison-Table]]
+- [[querypie-com-Legal-Content-Migration-Comparison-Table]]
+- [[querypie-com-Content-Migration-Type-Strategy]]
+- [[404-Prevention-Redirect-Rules]]
 
-## 진행 상태
+## 이 문서의 목적
 
-### 작업 원칙
+이 문서는 `querypie.com` 전체를 `corp-web-v2`로 이관하는 작업을 두 관점으로 정리합니다.
 
-이 문서는 큰 단계가 끝날 때마다 업데이트하여, 진행 상황과 다음 단계가 위키에서 바로 보이도록 유지합니다.
+1. 콘텐츠 관점
+- legacy public 콘텐츠가 현재 어디까지 대응되었는지
+- 어떤 family가 `정적 페이지`인지, 어떤 family가 `MDX`인지
+- 어떤 family가 이미 상당 부분 닫혔고, 어떤 family가 아직 migration gap이 큰지
 
-### 현재 단계 스냅샷 (2026-04-25)
+2. 기능 관점
+- 현재 `corp-web-v2`가 whole-site replacement로 보기 위해 어떤 public 기능을 이미 갖췄는지
+- 어떤 기능/라우팅/관측/전환 흐름이 아직 blocker인지
+- 어떤 순서로 parity를 닫아야 하는지
 
-완료된 항목:
-- `querypie.com` 전체 replacement 목표 재정의
-- legacy repo/content/function surface 점검
-- 현재 `corp-web-v2` public surface 점검
-- search / 404 운영 근거 반영
-- 초기 migration bucket과 실행 계획 정리
-- 별도 404 redirect 규칙 문서 작성
+## 핵심 결론
 
-다음 주요 단계:
-- `querypie.com` page/function inventory를 row-by-row로 정리
-- family별 owner, v2 parity, review bucket까지 표로 정리
+짧게 말하면 현재 상태는 다음과 같습니다.
 
-## 미션 정의
+- `corp-web-v2`는 이미 강한 기반을 갖춘 상태입니다.
+- 하지만 아직 `querypie.com` 전체 replacement readiness 상태는 아닙니다.
+- 콘텐츠 관점에서는 Blog / White Paper / Legal은 많이 닫혀 있고, Solutions / Search / 일부 Documentation / Demo main 반영 상태가 핵심 gap입니다.
+- 기능 관점에서는 Solutions, Search, legacy permalink continuity, analytics/observability parity가 핵심 blocker입니다.
+- 따라서 지금의 기본 목표는 domain cutover가 아니라 `P0 parity closure`입니다.
 
-`corp-web-v2`는 현재 `querypie.com` 웹사이트의 전체 replacement target으로 취급해야 합니다.
+## 범위 원칙
 
-이관 작업의 핵심 개선 축은 두 가지입니다.
+이관의 기본 원칙은 다음과 같습니다.
 
-1. `corp-web-app` + `corp-web-contents`로 분리된 구현을 하나의 codebase / 운영 구조로 통합
-2. 디자인 개편 적용
+- `corp-web-v2`는 `querypie.com` 전체 replacement target으로 본다.
+- 핵심 전략 개선 축은 두 가지다.
+  1. `corp-web-app` + `corp-web-contents` 분리 구조를 하나의 앱/레포로 통합
+  2. 디자인 개편 적용
+- 이 두 가지를 제외한 영역에서는 기본값을 "축소"가 아니라 "이관"으로 둔다.
+- 제외/폐기 판단은 inventory를 본 뒤 사용자 리뷰로 결정한다.
 
-이 두 가지를 제외한 나머지 영역에서는 기본 원칙을 다음처럼 둡니다.
-- 기존 페이지와 기능은 기본적으로 이관한다.
-- public surface를 임의로 줄이지 않는다.
-- 제외 판단은 전체 기능 목록 작성 후 리뷰로 결정한다.
+## 현재 상태를 읽는 방법
 
-## 요약 판단
+이 문서는 source of truth를 두 층으로 나눠 해석합니다.
 
-현재 상태는 다음과 같습니다.
-- `corp-web-v2`는 이미 사이트의 상당 부분을 구현했고 기반도 좋다.
-- 하지만 아직 `querypie.com` 전체 replacement로 보기에는 부족하다.
-- 가장 큰 gap은 Solutions, Search, historical permalink continuity, tracking/observability parity다.
-- 따라서 이 작업은 “작은 redesign 사이트”가 아니라 “whole-site parity program”으로 관리해야 한다.
+1. 구현/기능 현황의 source of truth
+- latest `querypie/corp-web-v2` `origin/main` (`e634bcf`)
 
-실무적으로는:
-- 다음 milestone은 domain cutover가 아니다.
-- 다음 milestone은 full inventory 작성과 P0 parity closure다.
+2. 콘텐츠 migration inventory의 source of truth
+- 위키의 비교표 문서들
+- 다만 일부 비교표는 `origin/main`이 아니라 진행 중 Draft PR 기준까지 반영되어 있을 수 있으므로, 이 문서에서 그 차이를 명시한다.
 
-## 레거시 구현 범위 현황
+중요한 현재 차이:
+- latest `origin/main`에는 ACP demo short route (`/demo/acp/:id/:slug`)만 merge되어 있습니다.
+- Demo 비교표 문서는 Draft PR `#41` 기준으로 AIP / Use Case / Webinar short route까지 반영되어 있습니다.
+- 따라서 콘텐츠 계획 관점에서는 Demo family의 최종 목표를 볼 수 있지만, 기능 readiness 관점에서는 아직 main 반영 전 상태로 해석해야 합니다.
 
-## 1. `corp-web-contents` 기준 legacy content surface
+## 1. 콘텐츠 관점
 
-latest main 기준으로 관찰된 대표 family 규모:
+콘텐츠 관점에서는 [[querypie-com-Content-Migration-Comparison-Table]] 및 family별 상세 비교표를 기준으로 봅니다.
 
-- Blog: `29`
-- Community License: `1`
-- Company: `4`
-- Cookie Preference: `1`
-- EULA: `1`
-- Features Demo: `84`
-- Features Documentation: `5`개의 root/category family + 다수 article detail
-- Plans: `1`
-- Privacy: `35`
-- Search: `1`
-- Solutions: `11`
-- Terms: `3`
-- White Paper: `33`
-- 기타 legacy content structure: `128`
+### 1-1. 이관 형식 원칙
 
-locale coverage:
-- en: `315`
-- ja: `258`
-- ko: `206`
+[[querypie-com-Content-Migration-Type-Strategy]] 기준으로 legacy public 콘텐츠는 두 형식으로 정리합니다.
 
-대표 solution path 예시:
-- `pages/solutions/acp`
-- `pages/solutions/acp/database-access-controller`
-- `pages/solutions/acp/integrations`
-- `pages/solutions/acp/kubernetes-access-controller`
-- `pages/solutions/acp/system-access-controller`
-- `pages/solutions/acp/web-access-controller`
-- `pages/solutions/aip`
-- `pages/solutions/aip/fde-services`
-- `pages/solutions/aip/integrations`
-- `pages/solutions/aip/mcp-gateway`
-- `pages/solutions/aip/usage-based-llm`
+- `정적 페이지`
+  - home, company, plans, solutions, search, community-license, list/index, 기능성 landing
+- `MDX`
+  - demo detail, documentation detail, blog, white paper, legal 문서형 콘텐츠
 
-search path 예시:
-- `pages/search`
+즉, 콘텐츠 상위 전략은 이미 정리되어 있습니다.
+문제는 형식 결정이 아니라 family별 actual parity closure입니다.
 
-## 2. `corp-web-app` 기준 legacy app shell / utility surface
+### 1-2. 콘텐츠 family별 현황 요약
 
-관찰된 route surface:
-- page route 수: `17`
-- API / route-handler 수: `18`
+| 콘텐츠 family | 비교표 기준 행 수 | 추천 이관 유형 | 비교표 기준 현재 상태 | latest main 해석 | 계획상 의미 |
+| --- | --- | --- | --- | --- | --- |
+| 핵심 정적 콘텐츠 (Home / Company / Demo list / Documentation list / Plans) | 8 | 정적 페이지 | 8개 모두 대응 확인 | main에서도 public route 존재 | 기반 완료, parity 검증/정제 단계 |
+| Demo | 83 | MDX | 비교표 기준 82/83 MDX 이관 완료, 1 미확인 | main에는 ACP short route만 merge, 나머지 short route는 아직 미반영 | 콘텐츠 계획은 거의 닫혔지만 main 반영과 canonical route 정리가 남음 |
+| Documentation | 4 | MDX | 3 대응, 1 미확인 | main에 `/features/documentation/[slug]` family 존재 | 남은 article/content gap과 category parity 확인 필요 |
+| Blog | 29 | MDX | 27 대응, 2 미확인 | main에 `/blog/[id]/[[...rest]]` 존재 | 거의 닫혔지만 누락 2건과 legacy permalink continuity가 남음 |
+| White Paper | 33 | MDX | 31 대응, 2 미확인 | main에 `/white-paper/[id]/[[...rest]]` 존재 | 거의 닫혔지만 누락 2건과 root/download continuity 정리 필요 |
+| Solutions | 11 | 정적 페이지 | 0 대응 | main에 실제 `solutions/*` public route 없음 | 콘텐츠 측면 최대 gap |
+| Search / Community License | 2 | 정적 페이지 | Community License만 대응, Search 미대응 | main에 `/community-license` 존재, `/search` 없음 | Search는 콘텐츠 문제가 아니라 기능/라우팅 blocker |
+| Legal | 40 | 정적 페이지 1 / MDX 39 | 40 모두 대응 | main에서도 route 존재 | family 차원 migration 완료로 간주 가능 |
 
-대표 page route:
+### 1-3. 콘텐츠 관점 핵심 판단
+
+#### 이미 많이 닫힌 family
+- Blog
+- White Paper
+- Legal
+- 핵심 정적 corporate pages
+
+이 영역들은 이제 "있느냐 없느냐"보다 다음을 보는 단계입니다.
+- 누락 row closure
+- old permalink continuity
+- locale/path normalization
+- 운영/배포 관점의 안정화
+
+#### 아직 migration gap이 큰 family
+- Solutions
+- Search
+- Documentation 잔여분
+- Demo main 반영 및 canonical 정리
+
+#### 특히 주의할 점
+- Demo 비교표는 현재 목표 상태를 보여주지만, merged main의 readiness를 그대로 뜻하지는 않습니다.
+- Blog / White Paper는 detail MDX route가 있어도 old public permalink continuity 없이는 실제 replacement가 아닙니다.
+- Solutions는 비교표상 `0 대응`이므로, 단순 redirect로 닫히는 문제가 아니라 실제 public content migration 계획이 필요한 영역입니다.
+
+### 1-4. 콘텐츠 기준 우선순위
+
+#### 콘텐츠 P0
+- Solutions public content family
+- Documentation 잔여 article/dataset gap
+- Blog/White Paper 누락 row closure
+- Demo MDX migration 결과의 `origin/main` 반영 완료
+- legacy permalink / download continuity 정리
+
+#### 콘텐츠 P1
+- active family별 authoring / QA / release workflow 정리
+- CMS가 실제 운영 대상 family를 충분히 커버하는지 검증
+- locale fallback / asset continuity 정리
+
+#### 콘텐츠 P2
+- historical archive, author, tag, older discoverability structure
+- redirect로 흡수할지, 별도 유지할지, retire할지 사용자 리뷰 필요
+
+## 2. 기능 관점
+
+기능 관점에서는 latest `corp-web-v2` `origin/main` (`e634bcf`) 기준 public route 및 구현 surface를 봅니다.
+
+### 2-1. latest main에서 확인된 public route surface
+
+현재 public route로 확인된 대표 family:
 - `/`
-- `plans`
-- `pricing`
-- `ja/plans`
-- `ko/plans`
-- `en/plans`
-- `ja/key-values`
-- `en/platform/ai/aip/integrations`
-- `ko/platform/ai/aip/integrations`
-- catch-all page route `[...slug]`
+- `/plans`
+- `/company/about-us`
+- `/company/certifications`
+- `/company/contact-us`
+- `/company/news`
+- `/company/news/[slug]`
+- `/features/demo`
+- `/features/demo/[slug]`
+- `/features/demo/[slug]/download`
+- `/features/documentation`
+- `/features/documentation/[slug]`
+- `/features/documentation/[slug]/download`
+- `/blog/[id]/[[...rest]]`
+- `/white-paper/[id]/[[...rest]]`
+- `/community-license`
+- `/privacy-policy`
+- `/privacy-policy/[version]`
+- `/terms-of-service`
+- `/eula`
+- `/cookie-preference`
+- `/demo/acp/[id]/[[...rest]]`
 
-대표 API/handler route:
-- `api/search`
-- `api/cron/daily-report`
-- `api/websub`
-- `chat/publication/[[...path]]`
-- `docs/[[...path]]`
-- `wiki/[[...path]]`
-- `public/[...pathname]`
-- `sitemap.xml`
-- `aip/sitemap.xml`
+placeholder 성격 route:
+- `/aip-not-found`
+- `/acp-not-found`
+- `/fdes-not-found`
 
-package/dependency 기준으로 확인되는 non-page 기능 신호:
-- `@google-analytics/data`
-- `@hotjar/browser`
-- `@vercel/blob`
-- `googleapis`
-- `rrweb`
+### 2-2. 현재 readiness를 끌어내리는 기능 blocker
 
-해석:
-- replacement는 단순 page parity만으로 끝나지 않는다.
-- tracking, file/content handling, operational reporting, public utility surface도 scope에 포함된다.
-
-## 현재 `corp-web-v2` 구현 범위
-
-latest main에서 관찰된 public locale route:
-- `/`
-- `plans`
-- `company/about-us`
-- `company/certifications`
-- `company/contact-us`
-- `company/news`
-- `company/news/[slug]`
-- `features/demo`
-- `features/demo/[slug]`
-- `features/demo/[slug]/download`
-- `features/documentation`
-- `features/documentation/[slug]`
-- `features/documentation/[slug]/download`
-- `blog/[id]/[[...rest]]`
-- `white-paper/[id]/[[...rest]]`
-- `community-license`
-- `privacy-policy`
-- `privacy-policy/[version]`
-- `terms-of-service`
-- `eula`
-- `cookie-preference`
-
-placeholder 성격이 강한 route:
+#### 1. Solutions parity 미구현
+현재 navigation/constants에는 여전히 placeholder route가 남아 있습니다.
 - `aip-not-found`
 - `acp-not-found`
 - `fdes-not-found`
 
-public locale route count:
-- `25`
+의미:
+- 콘텐츠 gap이면서 동시에 public IA gap입니다.
+- whole-site replacement 기준에서는 top-tier blocker입니다.
 
-## 트래픽 / 운영 근거로 본 중요 포인트
-
-## 1. Search Console 상위 landing page
-
-대표 landing page 예시:
-- `/`
-- `/ja`
-- `/features/documentation`
-- `/ja/company/about-us`
-- `/solutions/aip`
-- `/api-docs.html`
-- 여러 `/chat/publication/*`
+#### 2. Public Search 부재
+- legacy에는 `/search`가 존재합니다.
+- latest main에는 real public `/search` route가 없습니다.
 
 의미:
-- 현재 검색 유입은 이미 구현된 `corp-web-v2` page만으로 설명되지 않는다.
-- Solutions와 chat/publication continuity는 필수 범위다.
+- 이건 콘텐츠 미이관이 아니라 기능 미복원에 가깝습니다.
+- search UX / backend / indexing scope를 포함한 기능 설계가 필요합니다.
 
-## 2. Legacy production 404 family
-
-대표 404 샘플:
-- `/ko/chat/publication/...`
-- `/en/resources/learn/tutorials/kac-form-2`
-- `/features/documentation/white-paper/form-7`
-- `/features/documentation/white-paper/10-qp-devsecops-pipeline`
-- `/features/documentation/white-paper`
-- `/blog/querypie-the-data-governance-platform-becomes-okta-integration-network-partner-in-korea`
-- `/en/company/bounty-program`
-- `/blog/author/brant`
-- `/resources/learn/tutorials`
-- `/features/demo/webinars/form-1`
-- `/ja/docs/ja/administrator-manual`
-- `/blog/the-zero-trust-cybersecurity-model-explained`
-- `/archives/tag/*`
-- `/resources/learn/documentation/ai-hub-introduction-download`
+#### 3. Legacy permalink continuity 미완
+현재 main은 새 canonical route 일부를 갖췄지만, whole-site replacement에 필요한 old path continuity는 충분히 닫히지 않았습니다.
+특히 영향이 큰 family:
+- blog old path
+- white-paper old path 및 download alias
+- `resources/learn/*`
+- `chat/publication/*`
+- legacy demo/documentation aliases
+- company/news/product/platform/security older aliases
 
 의미:
-- historical permalink와 legacy alias를 migration scope로 다뤄야 한다.
-- 이걸 빼면 디자인 개편 후에도 search / 외부 링크 / 북마크 유입 손실이 계속된다.
+- detail route가 있어도 redirect matrix가 없으면 cutover readiness가 아닙니다.
 
-## Migration bucket별 정리
+#### 4. Demo canonical route migration의 main 반영 미완
+현재 main에서 merge된 short route는 ACP만 확인됩니다.
+AIP / Use Case / Webinar short route는 비교표/진행 브랜치 기준으로는 계획과 결과가 있으나, latest main 기준 readiness에는 아직 포함시키기 어렵습니다.
 
-아래 분류는 “삭제 판단”이 아니라 “migration planning”을 위한 분류입니다.
+#### 5. Tracking / analytics / observability parity 미완
+legacy app shell에는 다음 성격의 운영 기능 신호가 있습니다.
+- GA / analytics
+- Hotjar
+- reporting / Google integration
+- public utility / search-related integration
 
-## P0 — 실제 replacement를 위해 반드시 이관해야 하는 영역
+현재 `corp-web-v2`는 public page parity 대비 이 기능 parity가 약합니다.
 
-## 1. 핵심 기업 / 마케팅 surface
+의미:
+- cutover 후 pageview / CTA / form / download continuity
+- 404/500 관측
+- 운영 지표 확인
+이 모두 불완전해질 수 있습니다.
 
-상태:
-- `corp-web-v2`에 상당 부분 존재
-
-범위:
-- home
-- plans / pricing
-- company/about-us
-- company/certifications
-- company/contact-us
-- company/news + detail
-- privacy / terms / eula / cookie preference
-
-남은 일:
-- 최종 parity 검증
-- legacy alias redirect 정리
-- tracking parity 적용
-
-## 2. Demo / Documentation 핵심 family
-
-상태:
-- 구조는 이미 있음
-- legacy 대비 migration volume은 아직 완결되지 않음
-
-범위:
-- demo list/detail/download
-- documentation list/detail/download
-- gated/download flow
-- introduction / glossary / manuals / webinar-related category
-
-남은 일:
-- 남은 content migration 완료
-- category/list parity 검증
-- lead/download flow parity 검증
-
-## 3. Blog / Whitepaper family
-
-상태:
-- route family는 존재
-- legacy permalink continuity는 아직 불완전
-- production 404에서도 old blog/whitepaper URL 수요가 보임
-
-남은 일:
-- full article inventory mapping
-- old slug -> new ID route redirect table
-- whitepaper root/list fallback rule
-- legacy blog asset/media continuity
-
-## 4. Solutions family
-
-상태:
-- 가장 큰 blocker
-- latest `corp-web-v2` main nav가 아직 placeholder page를 사용
-
-legacy scope:
-- ACP overview + 다수 access-controller page
-- AIP overview + integrations + MCP/fde/usage-based page
-
-남은 일:
-- real `solutions/*` public page 구현
-- page-by-page migration 또는 명시적 consolidation 설계
-- product/platform/security alias redirect 도입
-
-이 영역은 이제 “후순위 개선”이 아니라 P0 blocker입니다.
-
-## 5. Search
-
-상태:
-- legacy public search 존재
-- current `corp-web-v2`에 real public search route 없음
-
-남은 일:
-- search UX / backend replacement 방식 결정
-- `/search` public capability 복원
-
-## 6. Public permalink / alias continuity
-
-상태:
-- 미완
-- production 404가 실제 수요를 보여줌
-
-남은 일:
-- high-value historical URL exact redirect map
-- blog / whitepaper / resources/learn / news alias / chat publication / product alias fallback rules
-- locale-preserving redirect
-
-## 7. Conversion / lead capture 기능
-
-상태:
-- 부분 구현
-- Community License는 구현됨
-- 전체 funnel parity는 아직 검증/보완 필요
-
-범위:
+#### 6. 전환 기능의 end-to-end parity 검증 부족
+현재 기반은 존재합니다.
 - contact-us
 - content lead/download
-- demo-related conversion flow
 - community-license
-- file delivery
 
-남은 일:
-- legacy behavior 대비 end-to-end parity 검증
-- 필요한 downstream parity 정리
-- event tracking parity 연결
+하지만 whole-site replacement 기준에서는 다음 검증이 더 필요합니다.
+- legacy 대비 funnel parity
+- 파일 전달 및 gated flow parity
+- 이벤트 측정 parity
+- locale/redirect 포함 end-to-end UX 검증
 
-## 8. Tracking / analytics / observability parity
+### 2-3. 기능 관점 상태 분류
 
-상태:
-- 미완
+| 기능 family | 현재 상태 | 판단 |
+| --- | --- | --- |
+| Corporate pages / plans / legal | 구현됨 | P0 유지 + parity 검증 |
+| Demo / Documentation public list-detail-download skeleton | 구현됨 | P0 유지 + content closure 필요 |
+| Blog / White Paper detail route | 구현됨 | P0 유지 + permalink continuity 필요 |
+| Community License | 구현됨 | P0 유지 + funnel parity 검증 |
+| ACP short demo route | 일부 구현 완료 | Demo canonical migration의 시작점 |
+| Solutions | 미구현 | P0 blocker |
+| Search | 미구현 | P0 blocker |
+| Legacy redirects / aliases | 미완 | P0 blocker |
+| Analytics / event tracking / observability | 미완 | P0 blocker |
+| CMS / release maturity | 부분 구현 | P1 |
 
-legacy에서 관찰되는 영역:
-- GA/analytics
-- Hotjar
-- reporting 관련 Google integration
-- search/docs/wiki/public utility route
+## 3. 통합 우선순위
 
-남은 일:
-- pageview parity
-- CTA / form / download event parity
-- minimum operational observability parity
-- cutover 후 404/500 추적 체계
+이제 콘텐츠와 기능 관점을 합쳐 우선순위를 잡으면 다음과 같습니다.
 
-## P1 — P0와 함께 또는 직후 강하게 권장되는 영역
+### P0 — whole-site replacement를 위해 먼저 닫아야 하는 영역
 
-## 1. CMS / editorial ownership 완성
+1. Solutions
+- 실제 `solutions/*` public page 구현 또는 명확한 consolidation 구조 확정
+- navigation placeholder 제거
+- 필요한 legacy alias/redirect 설계
 
-필요 항목:
-- active public family 전반에 대한 content-type coverage
-- 필요한 admin support
-- authoring / operations guide
-- content QA workflow
+2. Search
+- `/search` public capability 복원
+- 콘텐츠/탐색 UX와 기술 구조를 함께 정의
 
-## 2. SEO persistence / release workflow
+3. Legacy permalink continuity
+- blog / white-paper / resources/learn / chat/publication / old demo/doc alias 정리
+- [[404-Prevention-Redirect-Rules]]와 연결해 rule + exact redirect map 정리
 
-필요 항목:
-- server-side SEO persistence
-- stage -> production release flow
-- rollback-safe content promotion process
+4. Demo / Documentation / Blog / White Paper 잔여 migration closure
+- Demo의 main merge closure
+- Documentation 남은 detail gap closure
+- Blog/White Paper 누락 row closure
 
-## 3. 디자인 시스템 / IA 정리
+5. Conversion / analytics / observability parity
+- form / download / CTA funnel 확인
+- pageview / event tracking parity
+- cutover 후 404/500 모니터링 기준 정리
 
-필요 항목:
-- full route coverage 위에서 visual normalization
-- placeholder IA 제거
-- phased migration 과정에서 생긴 temporary inconsistency 정리
+### P1 — P0 직후 운영 완결성을 높이는 영역
 
-## P2 — 사용자 리뷰가 필요한 영역
+- CMS coverage 및 운영 가이드
+- SEO persistence
+- release / rollback workflow
+- family별 content QA 기준
+- visual / IA normalization
 
-이 영역은 자동 제외하면 안 되고, inventory를 만든 뒤 사용자와 함께 판별해야 합니다.
+### P2 — 사용자 리뷰가 필요한 영역
 
-### 1. Legacy docs/wiki/public utility surface
+- archive / author / tag / AMP 성격 legacy surface
+- docs/wiki/public utility surface의 이관 여부
+- older discoverability structure (`resources/discover/*`, `resources/learn/*` 일부)
+- redirect만 둘지, 별도 page로 유지할지, retire할지 판단이 필요한 family
 
-예시:
-- `wiki/[[...path]]`
-- `docs/[[...path]]`
-- `docs/[locale]/sitemap.xml`
-- `public/[...pathname]`
-- `aip/sitemap.xml`
+### P3 — 이관 제외 가능성이 높은 영역
 
-검토 질문:
-- 이것도 `querypie.com` replacement 범위에 포함되는가?
-- `corp-web-v2` 내부로 이관할지, 다른 시스템으로 분리할지, redirect만 둘지?
+- scanner / probe traffic
+- malformed URL
+- public value가 없는 garbage path
 
-### 2. Historical archive structure
+이 영역은 실제 page migration 대상이 아니라 404/410 유지 대상입니다.
 
-예시:
-- `/blog/author/*`
-- `/archives/tag/*`
-- AMP variant
-- older category/list alias
+## 4. 실행 단계
 
-이 영역은 first-class UX로 유지할 필요는 없을 수 있지만, SEO / 외부 링크 가치는 남아 있을 수 있습니다.
-
-### 3. Older discoverability structure
-
-예시:
-- `resources/discover/*`
-- `resources/learn/*`
-- older tutorials/manual category structure
-
-가능한 처리 방식:
-- 직접 migration
-- 새 IA로 redirect
-- 사용자 리뷰 후 retire
-
-## P3 — 제외 가능성이 높지만 리뷰 후 확정해야 하는 영역
-
-예시:
-- scanner / probe URL (`.php`, `xmlrpc`, dotfile 등)
-- malformed JavaScript pseudo-URL
-- 명백한 garbage encoded path
-- public value가 없는 hostile/request-noise path
-
-권장 처리:
-- real page로 migration하지 않음
-- 404/410 유지
-- homepage/product page로 redirect하지 않음
-
-## Gap 분석 요약
-
-### 현재 foundation이 좋은 영역
-- home
-- plans
-- company family
-- legal family
-- demo family skeleton
-- documentation family skeleton
-- blog route family
-- whitepaper route family
-- community-license
-- 통합된 repo/app 구조
-
-### 가장 큰 blocker
-1. Solutions family 부재
-2. Search 부재
-3. Legacy permalink continuity 미완
-4. Tracking / analytics parity 미완
-5. 전체 content migration closure 미완
-
-## 권장 프로그램 구조
-
-## Phase 0 — scope assumption 고정
-
+### Phase 1. 기준 surface 고정
 목표:
-- `querypie.com` 전체 replacement가 migration target임을 확정
-- 기본값을 “모두 이관”으로 두기
+- 이 문서를 canonical plan으로 사용
+- 콘텐츠/기능 두 관점의 기준을 분리해 혼동을 줄임
 
 산출물:
 - 이 문서
+- superseded 처리된 기존 중복 문서
 
-## Phase 1 — canonical inventory 작성
-
+### Phase 2. 콘텐츠 parity closure
 목표:
-- 리뷰 가능한 page/function inventory 작성
-
-산출물:
-- route family inventory
-- page family inventory
-- user-facing function inventory
-- legacy alias/permalink inventory
-- source owner mapping (`corp-web-app` / `corp-web-contents` / external)
-
-권장 column:
-- family
-- legacy route/pattern
-- source repo
-- current production evidence
-- current `corp-web-v2` status
-- priority bucket
-- review status
-- note
-
-## Phase 2 — P0 route / content parity closure
+- comparison table 기준 미완 row를 실제로 닫음
+- Demo main 반영 상태와 plan 상태를 일치시킴
 
 우선순위:
-1. Solutions
+1. Solutions 계획 수립
+2. Demo main merge closure
+3. Documentation 잔여 gap
+4. Blog/White Paper 누락 row
+5. asset/download continuity
+
+### Phase 3. 기능 parity closure
+목표:
+- whole-site replacement에 필요한 public 기능을 복원
+
+우선순위:
+1. Solutions route + page family
 2. Search
-3. Blog/Whitepaper historical permalink
-4. Resources/learn alias family
-5. News/Company/Product alias
-6. Remaining demo/documentation migration gap
+3. redirect/permalink matrix
+4. funnel/event/observability parity
 
-## Phase 3 — P0 functional parity closure
-
-우선순위:
-1. contact/download/community-license flow validation
-2. analytics/event parity
-3. file/public-asset continuity
-4. runtime 404/500 observability
-
-## Phase 4 — editorial / release maturity
-
-우선순위:
-1. CMS coverage for remaining active family
-2. SEO persistence
-3. stage -> production release workflow
-4. operations docs
-
-## Phase 5 — review-needed / excludable 영역 사용자 검토
-
+### Phase 4. 운영 maturity
 목표:
-- 전체 inventory 위에서 review-needed / likely-excludable family를 사용자와 함께 확정
+- cutover 가능한 운영 상태로 정리
 
-이 단계에서 family별로 결정:
-- 그대로 이관
-- redirect만 유지
-- retire
+우선순위:
+1. CMS/release/SEO workflow
+2. QA checklist
+3. post-cutover monitoring
 
-## 바로 이어서 만들면 좋은 문서
+### Phase 5. review-needed 영역 확정
+목표:
+- P2/P3 family를 사용자와 함께 확정
+- redirect / retire / keep 중 하나로 결정
 
-1. `querypie.com Page and Function Inventory`
-2. `Solutions Migration Plan`
-3. `Search Migration Plan`
-4. `Legacy Permalink Mapping Plan`
-5. `Tracking and Analytics Parity Checklist`
+## 5. 현재 판단
 
-## 결론
+현재 시점의 판단은 다음과 같습니다.
 
-이제 migration은 `querypie.com` 전체 replacement program으로 관리해야 합니다.
+- foundation은 강하다.
+- 콘텐츠 전략도 이미 어느 정도 정리되어 있다.
+- 그러나 아직 whole-site replacement readiness는 아니다.
 
-즉,
-- page/function 전체 범위를 먼저 닫는다.
-- 레포 통합과 디자인 개편이 두 축이다.
-- 제외는 inventory 작성 후 리뷰로 판단한다.
-- unmigrated legacy family를 암묵적으로 optional로 취급하지 않는다.
+가장 큰 이유는 다음 네 가지입니다.
+- Solutions 부재
+- Search 부재
+- permalink/redirect continuity 미완
+- analytics/observability parity 미완
 
-이 관점이 현재 production surface와 사용자 요구사항에 가장 잘 맞습니다.
+따라서 다음 milestone은 domain cutover가 아니라,
+`P0 content + function parity closure`입니다.
+
+## 6. 함께 읽을 문서
+
+- [[404-Prevention-Redirect-Rules]]
+  - cutover 전에 필요한 redirect / 404 방지 규칙
+- [[querypie-com-Content-Migration-Comparison-Table]]
+  - 콘텐츠 inventory 허브
+- [[querypie-com-Demo-Content-Migration-Comparison-Table]]
+- [[querypie-com-Blog-Content-Migration-Comparison-Table]]
+- [[querypie-com-White-Paper-Content-Migration-Comparison-Table]]
+- [[querypie-com-Legal-Content-Migration-Comparison-Table]]
+
+## 진행 상태
+
+이번 정리에서 완료:
+- 중복되던 3개 계획/진단 문서의 역할 통합
+- 콘텐츠 관점 / 기능 관점 이중 구조로 재정리
+- latest main 기준 기능 현황 반영
+- comparison table 기반 콘텐츠 현황 요약 반영
+- Demo 비교표와 merged main 사이의 해석 차이 명시
+
+다음 큰 단계:
+- Solutions migration plan 별도 구체화
+- Search migration plan 별도 구체화
+- permalink / redirect exact mapping 정리
+- P0 family별 implementation tracking 연결
