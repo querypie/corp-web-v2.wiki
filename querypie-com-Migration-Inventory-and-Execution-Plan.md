@@ -21,6 +21,11 @@
 - [[querypie-com-Content-Migration-Type-Strategy]]
 - [[404-Prevention-Redirect-Rules]]
 
+함께 읽을 실행 계획 문서:
+- [[Solutions-Migration-Plan]]
+- [[Search-Migration-Plan]]
+- [[Permalink-and-Redirect-Exact-Mapping-Plan]]
+
 ## 이 문서의 목적
 
 이 문서는 `querypie.com` 전체를 `corp-web-v2`로 이관하는 작업을 두 관점으로 정리합니다.
@@ -190,6 +195,7 @@ placeholder 성격 route:
 의미:
 - 콘텐츠 gap이면서 동시에 public IA gap입니다.
 - whole-site replacement 기준에서는 top-tier blocker입니다.
+- 세부 실행 계획은 [[Solutions-Migration-Plan]]에서 다룹니다.
 
 #### 2. Public Search 부재
 - legacy에는 `/search`가 존재합니다.
@@ -198,6 +204,7 @@ placeholder 성격 route:
 의미:
 - 이건 콘텐츠 미이관이 아니라 기능 미복원에 가깝습니다.
 - search UX / backend / indexing scope를 포함한 기능 설계가 필요합니다.
+- 세부 실행 계획은 [[Search-Migration-Plan]]에서 다룹니다.
 
 #### 3. Legacy permalink continuity 미완
 현재 main은 새 canonical route 일부를 갖췄지만, whole-site replacement에 필요한 old path continuity는 충분히 닫히지 않았습니다.
@@ -211,6 +218,7 @@ placeholder 성격 route:
 
 의미:
 - detail route가 있어도 redirect matrix가 없으면 cutover readiness가 아닙니다.
+- 세부 실행 계획은 [[Permalink-and-Redirect-Exact-Mapping-Plan]]에서 다룹니다.
 
 #### 4. Demo canonical route migration의 main 반영 미완
 현재 main에서 merge된 short route는 ACP만 확인됩니다.
@@ -268,14 +276,17 @@ legacy app shell에는 다음 성격의 운영 기능 신호가 있습니다.
 - 실제 `solutions/*` public page 구현 또는 명확한 consolidation 구조 확정
 - navigation placeholder 제거
 - 필요한 legacy alias/redirect 설계
+- 세부 계획: [[Solutions-Migration-Plan]]
 
 2. Search
 - `/search` public capability 복원
 - 콘텐츠/탐색 UX와 기술 구조를 함께 정의
+- 세부 계획: [[Search-Migration-Plan]]
 
 3. Legacy permalink continuity
 - blog / white-paper / resources/learn / chat/publication / old demo/doc alias 정리
 - [[404-Prevention-Redirect-Rules]]와 연결해 rule + exact redirect map 정리
+- 세부 계획: [[Permalink-and-Redirect-Exact-Mapping-Plan]]
 
 4. Demo / Documentation / Blog / White Paper 잔여 migration closure
 - Demo의 main merge closure
@@ -320,6 +331,10 @@ legacy app shell에는 다음 성격의 운영 기능 신호가 있습니다.
 산출물:
 - 이 문서
 - superseded 처리된 기존 중복 문서
+- 세부 implementation plan 3종
+  - [[Solutions-Migration-Plan]]
+  - [[Search-Migration-Plan]]
+  - [[Permalink-and-Redirect-Exact-Mapping-Plan]]
 
 ### Phase 2. 콘텐츠 parity closure
 목표:
@@ -376,6 +391,12 @@ legacy app shell에는 다음 성격의 운영 기능 신호가 있습니다.
 
 ## 6. 함께 읽을 문서
 
+- [[Solutions-Migration-Plan]]
+  - Solutions family 구현 계획
+- [[Search-Migration-Plan]]
+  - `/search` capability 구현 계획
+- [[Permalink-and-Redirect-Exact-Mapping-Plan]]
+  - row-level redirect 실행 계획
 - [[404-Prevention-Redirect-Rules]]
   - cutover 전에 필요한 redirect / 404 방지 규칙
 - [[querypie-com-Content-Migration-Comparison-Table]]
@@ -393,9 +414,10 @@ legacy app shell에는 다음 성격의 운영 기능 신호가 있습니다.
 - latest main 기준 기능 현황 반영
 - comparison table 기반 콘텐츠 현황 요약 반영
 - Demo 비교표와 merged main 사이의 해석 차이 명시
+- Solutions / Search / exact redirect 세부 계획 문서 신설
 
 다음 큰 단계:
-- Solutions migration plan 별도 구체화
-- Search migration plan 별도 구체화
-- permalink / redirect exact mapping 정리
+- Solutions 구현 tracking 연결
+- Search 구현 tracking 연결
+- exact redirect row table 실제 작성
 - P0 family별 implementation tracking 연결
