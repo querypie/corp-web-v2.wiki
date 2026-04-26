@@ -75,14 +75,14 @@ supporting split pages:
 
 | 기존 웹사이트 기준 breadcrumbs / 경로명 | 기존 웹사이트 path link | 새 웹사이트 path link | 추천 이관 유형 | 메모 노트 |
 | --- | --- | --- | --- | --- |
-| Home | [/](https://www.querypie.com/) | [/](https://www-v2.querypie.com/) | 정적 페이지 | 홈페이지. ko/ja locale 변형은 locale prefix 기준으로 제공됩니다. |
-| company > about us | [/company/about-us](https://www.querypie.com/company/about-us) | [/company/about-us](https://www-v2.querypie.com/company/about-us) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
-| company > certifications | [/company/certifications](https://www.querypie.com/company/certifications) | [/company/certifications](https://www-v2.querypie.com/company/certifications) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
-| company > contact us | [/company/contact-us](https://www.querypie.com/company/contact-us) | [/company/contact-us](https://www-v2.querypie.com/company/contact-us) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
-| company > news | [/company/news](https://www.querypie.com/company/news) | [/company/news](https://www-v2.querypie.com/company/news) | 정적 페이지 | 회사 정보 정적 페이지. news detail route도 current-main에 존재합니다. |
+| Home | [/](https://www.querypie.com/) | [/](https://stage-v2.querypie.com/) | 정적 페이지 | 홈페이지. ko/ja locale 변형은 locale prefix 기준으로 제공됩니다. |
+| company > about us | [/company/about-us](https://www.querypie.com/company/about-us) | [/company/about-us](https://stage-v2.querypie.com/company/about-us) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
+| company > certifications | [/company/certifications](https://www.querypie.com/company/certifications) | [/company/certifications](https://stage-v2.querypie.com/company/certifications) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
+| company > contact us | [/company/contact-us](https://www.querypie.com/company/contact-us) | [/company/contact-us](https://stage-v2.querypie.com/company/contact-us) | 정적 페이지 | 회사 정보 정적 페이지. ko/ja locale 변형이 존재합니다. |
+| company > news | [/company/news](https://www.querypie.com/company/news) | [/company/news](https://stage-v2.querypie.com/company/news) | 정적 페이지 | 회사 정보 정적 페이지. news detail route도 current-main에 존재합니다. |
 | features > demo | [/features/demo](https://www.querypie.com/features/demo) | — | 정적 페이지 | stage/current-main에서 보이는 `/features/demo`는 legacy 목록 경로입니다. 별도 non-legacy demo list URI가 아직 없어 구현 완료로 세지 않습니다. |
 | features > documentation | [/features/documentation](https://www.querypie.com/features/documentation) | — | 정적 페이지 | stage/current-main에서 보이는 `/features/documentation`는 legacy 목록 경로입니다. 별도 non-legacy documentation list URI가 아직 없어 구현 완료로 세지 않습니다. |
-| plans | [/plans](https://www.querypie.com/plans) | [/plans](https://www-v2.querypie.com/plans) | 정적 페이지 | Plans 정적 페이지. ko/ja locale 변형이 존재합니다. |
+| plans | [/plans](https://www.querypie.com/plans) | [/plans](https://stage-v2.querypie.com/plans) | 정적 페이지 | Plans 정적 페이지. ko/ja locale 변형이 존재합니다. |
 
 ## 2. Demo 콘텐츠
 
@@ -131,23 +131,23 @@ latest main 기준 canonical detail route family:
 
 | 기존 웹사이트 기준 breadcrumbs / 경로명 | 기존 웹사이트 path link | 새 웹사이트 path link | 추천 이관 유형 | 메모 노트 |
 | --- | --- | --- | --- | --- |
-| solutions > acp | [/solutions/acp](https://www.querypie.com/solutions/acp) | [/solutions/acp](https://www-v2.querypie.com/solutions/acp) | MDX | latest main에서 `src/content/solutions/acp/**` + `/solutions/acp` route로 이관되었습니다. |
-| solutions > acp > database access controller | [/solutions/acp/database-access-controller](https://www.querypie.com/solutions/acp/database-access-controller) | [/solutions/acp/database-access-controller](https://www-v2.querypie.com/solutions/acp/database-access-controller) | MDX | `src/content/solutions/acp/database-access-controller/**` 기반 MDX 렌더링입니다. |
-| solutions > acp > integrations | [/solutions/acp/integrations](https://www.querypie.com/solutions/acp/integrations) | [/solutions/acp/integrations](https://www-v2.querypie.com/solutions/acp/integrations) | MDX | `src/content/solutions/acp/integrations/**` 기반 MDX 렌더링입니다. |
-| solutions > acp > kubernetes access controller | [/solutions/acp/kubernetes-access-controller](https://www.querypie.com/solutions/acp/kubernetes-access-controller) | [/solutions/acp/kubernetes-access-controller](https://www-v2.querypie.com/solutions/acp/kubernetes-access-controller) | MDX | `src/content/solutions/acp/kubernetes-access-controller/**` 기반 MDX 렌더링입니다. |
-| solutions > acp > system access controller | [/solutions/acp/system-access-controller](https://www.querypie.com/solutions/acp/system-access-controller) | [/solutions/acp/system-access-controller](https://www-v2.querypie.com/solutions/acp/system-access-controller) | MDX | `src/content/solutions/acp/system-access-controller/**` 기반 MDX 렌더링입니다. |
-| solutions > acp > web access controller | [/solutions/acp/web-access-controller](https://www.querypie.com/solutions/acp/web-access-controller) | [/solutions/acp/web-access-controller](https://www-v2.querypie.com/solutions/acp/web-access-controller) | MDX | `src/content/solutions/acp/web-access-controller/**` 기반 MDX 렌더링입니다. |
-| solutions > aip | [/solutions/aip](https://www.querypie.com/solutions/aip) | [/solutions/aip](https://www-v2.querypie.com/solutions/aip) | MDX | latest main에서 `src/content/solutions/aip/**` + `/solutions/aip` route로 이관되었습니다. |
-| solutions > aip > fde services | [/solutions/aip/fde-services](https://www.querypie.com/solutions/aip/fde-services) | [/solutions/aip/fde-services](https://www-v2.querypie.com/solutions/aip/fde-services) | MDX | `src/content/solutions/aip/fde-services/**` 기반 MDX 렌더링입니다. |
-| solutions > aip > integrations | [/solutions/aip/integrations](https://www.querypie.com/solutions/aip/integrations) | [/solutions/aip/integrations](https://www-v2.querypie.com/solutions/aip/integrations) | MDX | `src/content/solutions/aip/integrations/**` 기반 MDX 렌더링입니다. |
-| solutions > aip > mcp gateway | [/solutions/aip/mcp-gateway](https://www.querypie.com/solutions/aip/mcp-gateway) | [/solutions/aip/mcp-gateway](https://www-v2.querypie.com/solutions/aip/mcp-gateway) | MDX | `src/content/solutions/aip/mcp-gateway/**` 기반 MDX 렌더링입니다. |
-| solutions > aip > usage based llm | [/solutions/aip/usage-based-llm](https://www.querypie.com/solutions/aip/usage-based-llm) | [/solutions/aip/usage-based-llm](https://www-v2.querypie.com/solutions/aip/usage-based-llm) | MDX | `src/content/solutions/aip/usage-based-llm/**` 기반 MDX 렌더링입니다. |
+| solutions > acp | [/solutions/acp](https://www.querypie.com/solutions/acp) | [/solutions/acp](https://stage-v2.querypie.com/solutions/acp) | MDX | latest main에서 `src/content/solutions/acp/**` + `/solutions/acp` route로 이관되었습니다. |
+| solutions > acp > database access controller | [/solutions/acp/database-access-controller](https://www.querypie.com/solutions/acp/database-access-controller) | [/solutions/acp/database-access-controller](https://stage-v2.querypie.com/solutions/acp/database-access-controller) | MDX | `src/content/solutions/acp/database-access-controller/**` 기반 MDX 렌더링입니다. |
+| solutions > acp > integrations | [/solutions/acp/integrations](https://www.querypie.com/solutions/acp/integrations) | [/solutions/acp/integrations](https://stage-v2.querypie.com/solutions/acp/integrations) | MDX | `src/content/solutions/acp/integrations/**` 기반 MDX 렌더링입니다. |
+| solutions > acp > kubernetes access controller | [/solutions/acp/kubernetes-access-controller](https://www.querypie.com/solutions/acp/kubernetes-access-controller) | [/solutions/acp/kubernetes-access-controller](https://stage-v2.querypie.com/solutions/acp/kubernetes-access-controller) | MDX | `src/content/solutions/acp/kubernetes-access-controller/**` 기반 MDX 렌더링입니다. |
+| solutions > acp > system access controller | [/solutions/acp/system-access-controller](https://www.querypie.com/solutions/acp/system-access-controller) | [/solutions/acp/system-access-controller](https://stage-v2.querypie.com/solutions/acp/system-access-controller) | MDX | `src/content/solutions/acp/system-access-controller/**` 기반 MDX 렌더링입니다. |
+| solutions > acp > web access controller | [/solutions/acp/web-access-controller](https://www.querypie.com/solutions/acp/web-access-controller) | [/solutions/acp/web-access-controller](https://stage-v2.querypie.com/solutions/acp/web-access-controller) | MDX | `src/content/solutions/acp/web-access-controller/**` 기반 MDX 렌더링입니다. |
+| solutions > aip | [/solutions/aip](https://www.querypie.com/solutions/aip) | [/solutions/aip](https://stage-v2.querypie.com/solutions/aip) | MDX | latest main에서 `src/content/solutions/aip/**` + `/solutions/aip` route로 이관되었습니다. |
+| solutions > aip > fde services | [/solutions/aip/fde-services](https://www.querypie.com/solutions/aip/fde-services) | [/solutions/aip/fde-services](https://stage-v2.querypie.com/solutions/aip/fde-services) | MDX | `src/content/solutions/aip/fde-services/**` 기반 MDX 렌더링입니다. |
+| solutions > aip > integrations | [/solutions/aip/integrations](https://www.querypie.com/solutions/aip/integrations) | [/solutions/aip/integrations](https://stage-v2.querypie.com/solutions/aip/integrations) | MDX | `src/content/solutions/aip/integrations/**` 기반 MDX 렌더링입니다. |
+| solutions > aip > mcp gateway | [/solutions/aip/mcp-gateway](https://www.querypie.com/solutions/aip/mcp-gateway) | [/solutions/aip/mcp-gateway](https://stage-v2.querypie.com/solutions/aip/mcp-gateway) | MDX | `src/content/solutions/aip/mcp-gateway/**` 기반 MDX 렌더링입니다. |
+| solutions > aip > usage based llm | [/solutions/aip/usage-based-llm](https://www.querypie.com/solutions/aip/usage-based-llm) | [/solutions/aip/usage-based-llm](https://stage-v2.querypie.com/solutions/aip/usage-based-llm) | MDX | `src/content/solutions/aip/usage-based-llm/**` 기반 MDX 렌더링입니다. |
 
 ## 7. Search / Community License
 
 | 기존 웹사이트 기준 breadcrumbs / 경로명 | 기존 웹사이트 path link | 새 웹사이트 path link | 추천 이관 유형 | 메모 노트 |
 | --- | --- | --- | --- | --- |
-| querypie > license > community > apply | [/querypie/license/community/apply](https://www.querypie.com/querypie/license/community/apply) | [/community-license](https://www-v2.querypie.com/community-license) | 정적 페이지 | legacy apply 경로 대신 community-license landing 경로로 재구성되었습니다. |
+| querypie > license > community > apply | [/querypie/license/community/apply](https://www.querypie.com/querypie/license/community/apply) | [/community-license](https://stage-v2.querypie.com/community-license) | 정적 페이지 | legacy apply 경로 대신 community-license landing 경로로 재구성되었습니다. |
 | search | [/search](https://www.querypie.com/search) | — | 정적 페이지 | legacy search 페이지. latest main 기준 대응 public route가 아직 없습니다. |
 
 ## 8. Legal 콘텐츠
