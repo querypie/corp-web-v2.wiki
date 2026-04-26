@@ -256,3 +256,41 @@ target canonical naming 기준은 다음과 같습니다.
 - `blog`는 singular
 - `white-papers`, `use-cases`, `webinars`는 plural
 - `acp`, `aip`는 acronym segment를 그대로 유지
+
+## Current-code mismatch inventory on latest main
+
+아래 표는 이 문서의 target canonical naming과 `e634bcfa51d10468bfd31b886d09ec16e264a372` 기준 최신 `origin/main` 구현 사이의 차이를 정리한 것입니다.
+
+중요:
+- 최신 main 기준 public route는 여전히 `demo`와 `documentation` 공용 허브 중심입니다.
+- 따라서 `/white-paper`는 현재 코드의 대표 불일치 경로가 아니라, 오히려 최신 main에는 전용 `/white-paper` family route 자체가 없습니다.
+- blog / white papers / use cases / webinars / ACP / AIP는 아직 family별 canonical list/detail route로 분리되지 않았습니다.
+
+| Family | Target canonical | Current code on latest main | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| Demo hub | `/demo` | `/features/demo` | mismatch | `src/app/[locale]/features/demo/page.tsx`, `src/app/sitemap.ts`, `src/constants/navigation.ts` |
+| Demo ACP | `/demo/acp`, `/demo/acp/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=acp-features`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
+| Demo AIP | `/demo/aip`, `/demo/aip/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=aip-features`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
+| Demo use cases | `/demo/use-cases`, `/demo/use-cases/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=use-cases`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/page.tsx`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
+| Demo webinars | `/demo/webinars`, `/demo/webinars/:id/:slug` | list/detail 전용 route 없음. 현재는 `/features/demo?category=webinars`, `/features/demo/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/demo/page.tsx`, `src/app/[locale]/features/demo/[slug]/page.tsx` |
+| Documentation transitional hub | `/features/documentation` | `/features/documentation` | aligned transitional hub | `src/app/[locale]/features/documentation/page.tsx`, `src/app/sitemap.ts` |
+| Blog | `/blog`, `/blog/:id/:slug` | 전용 route 없음. 현재는 `/features/documentation?category=blogs`, `/features/documentation/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
+| White Papers | `/white-papers`, `/white-papers/:id/:slug` | 전용 route 없음. 현재는 `/features/documentation?category=white-papers`, `/features/documentation/:slug` | mismatch | `src/features/content/config.ts`, `src/features/content/data.ts`, `src/app/[locale]/features/documentation/page.tsx`, `src/app/[locale]/features/documentation/[slug]/page.tsx` |
+| News | `/company/news`, `/company/news/:slug` | `/company/news`, `/company/news/:slug` | aligned | `src/app/[locale]/company/news/page.tsx`, `src/app/[locale]/company/news/[slug]/page.tsx`, `src/features/content/data.ts` |
+
+### Observations
+
+1. 현재 구현의 가장 큰 차이는 list/detail family route가 `demo`와 `documentation` 허브로 압축되어 있다는 점입니다.
+2. demo 하위 family는 query-string category(`use-cases`, `aip-features`, `acp-features`, `webinars`)로만 구분되고, detail은 모두 `/features/demo/:slug` 하나로 수렴합니다.
+3. documentation 하위 family는 query-string category(`white-papers`, `blogs`)로만 구분되고, detail은 모두 `/features/documentation/:slug` 하나로 수렴합니다.
+4. 최신 main 기준에는 canonical target과 경쟁하는 `/blog`, `/white-papers`, `/demo/acp`, `/demo/aip`, `/demo/use-cases`, `/demo/webinars` public route 파일이 아직 없습니다.
+5. `news`만 현재 naming convention과 실제 public route가 이미 일치합니다.
+
+### Migration implication
+
+이 표 기준으로 실제 route migration을 진행할 때의 우선순위는 다음과 같습니다.
+
+1. `/features/demo` 아래 category filter 구조를 family별 canonical route로 분리
+2. `/features/documentation` 아래 blog / white paper filter 구조를 family별 canonical route로 분리
+3. canonical route 도입 후 기존 query-based hub를 redirect 또는 transitional hub로 재정의
+4. sitemap, navigation, `getPublicListHref`, `getPublicDetailHref`, metadata canonical 값을 함께 갱신
